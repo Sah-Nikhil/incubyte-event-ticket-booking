@@ -3,3 +3,12 @@
 !.env.example
 /Event Ticket Booking System Incubyte Assessment.pdf
 /*.bundle
+node_modules/
+build/
+dist/
+.react-router/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+*.log
