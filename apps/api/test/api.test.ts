@@ -125,3 +125,9 @@ test('discovery lists upcoming events and combines inclusive IST filters', async
     expect(await search(invalid)).not.toContain(id)
   }
 })
+test('generated event codes use readable Turnstile identifiers', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  const { body } = await list(token).expect(200)
+  expect(body.find((e: {id: string}) => e.id === id).code).toMatch(/^TRN-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/)
+})
