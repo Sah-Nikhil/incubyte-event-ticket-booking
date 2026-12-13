@@ -46,6 +46,17 @@ export function auth(options: Options) {
 
   const digest = (value: string) => createHash('sha256').update(value).digest('hex')
 
+  async function throttle(key: string, limit: number) {
+    const now = options.now()
+    await db.query('DELETE FROM request_limits WHERE expires_at <= $1', [now])
+    const result = await db.query(
+      `INSERT INTO request_limits VALUES ($1, 1, $2)
+       ON CONFLICT (key) DO UPDATE SET attempts=request_limits.attempts+1
+       WHERE request_limits.attempts < $3`, [key, new Date(now.getTime() + 60_000), limit],
+    )
+    if (!result.rowCount) throw new Problem(429, 'RATE_LIMITED', 'Too many attempts. Try again in one minute.')
+  }
+
   async function sendLink(user: User) {
     const token = randomBytes(32).toString('hex')
     const result = await db.query(
@@ -83,18 +94,22 @@ export function auth(options: Options) {
 
   router.post('/login', async (req, res) => {
     const { email, password } = loginSchema.parse(req.body)
+    const key = 'login:' + digest(email)
+    await throttle(key, 5)
     const { rows } = await db.query<User & { password_hash: string }>(
       `SELECT ${fields}, password_hash FROM accounts WHERE email=$1`, [email],
     )
     if (!rows[0] || !await argon2.verify(rows[0].password_hash, password)) {
       throw new Problem(401, 'INVALID_CREDENTIALS', 'Incorrect email or password.')
     }
+    await db.query('DELETE FROM request_limits WHERE key=$1', [key])
     const { password_hash: _hash, ...user } = rows[0]
     session(res, user)
   })
 
   router.use(authorize(options))
   router.post('/resend', async (_req, res) => {
+    await throttle('resend:' + res.locals.user.id, 1)
     await sendLink(res.locals.user)
     res.sendStatus(204)
   })
