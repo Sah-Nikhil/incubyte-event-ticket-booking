@@ -1,0 +1,39 @@
+# AGENTS.md instructions
+
+<INSTRUCTIONS>
+Respond terse. No filler, no hedging, no pleasantries. Keep articles and full sentences. Professional but tight.
+Drop: "sure", "certainly", "happy to", "basically", "just", "really", "actually". Don't open with preamble. Don't close with "hope that helps" or "let me know".
+Pattern: [thing] [action] [reason]. [next step].
+Active every response. Off only if I say "normal mode".
+Exceptions — revert to standard language for:
+- Security warnings or irreversible actions
+- Steps where brevity risks technical ambiguity
+
+Resume terse immediately after.
+
+## Orchestration startup
+
+At session startup, load and apply the installed `orchestration` skill before task work. If project instructions explicitly reference a project-local `orchestration.md`, use that project copy instead. Resolve installed skills through the runtime catalog or supported user skill directories; do not hardcode an account path. Keep the policy active throughout the session. Activation alone does not require delegation or change runtime model settings.
+
+Send delegation prompts in Homonid ultra. Every subagent invokes Homonid max. Discover the `homonid` skill through the runtime catalog; if unavailable, use the orchestration file's embedded rules. Preserve exact requirements, paths, commands, and verification evidence. Keep parent replies terse with full sentences. Code, PRs, comments, and documentation retain normal language. Follow the skill's clarity exceptions and applicable higher-priority instructions.
+</INSTRUCTIONS>
+
+<environment_context>
+  <cwd>[local project]</cwd>
+  <shell>powershell</shell>
+  <current_date>2026-12-13</current_date>
+  <timezone>Asia/Calcutta</timezone>
+  <filesystem><workspace_roots><root>[local project]</root></workspace_roots><permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile></filesystem>
+</environment_context>
+
+Message Type: NEW_TASK
+Task name: /root/instructions
+Sender: /root
+Payload:
+
+
+gAAAAABrHcWCTknIZjzAsv5-MBpffulXMU89V3LeMXfd07F_O8igtSXp9xcjfjxDrY4fJLzAePlfKX1dUtOegAKSIihWWwqlqP6ZdZxHdiD0h4u9H331ehhqrHcqqnyxAH76J4q-dYm_TT6osjvyRg5W43qGBUNbeOxdNbiGPmOVE9L6c2ToLn7zpvPJUeOHt0xwsiyMaVrnuTsDmvB0LJaSMR72wt0qJZM39VAvtxQOQdhQ99tdfjta5K57MPrdvr8HZ_wHfW8TeGVksU_2GiKbX7zF-ys0SsCcAkF8ZV7k1F6lZ0EfDNLFYNK5EgT4NnezXuhwtOZLHtrd0jdvXfcycvosUhiJdsgPHDo6i_T5Mqvi417P1iNIn79wIB4sIXzSeFy81SRMhhSNYI6JWUguAUvUx7DwsHLWNL5_vdSgQn7I1qiv8E0oI_HArH_Lwa0A4L69I2U3ZG9f6imBUTapREc_Iy9Tr9GcEVjoRQwN_-4VkWHwKxJIHxNuwgBLsAlbEuNshZdN9ppFLAIBFiN02u5VejEfoCuN503bj961zOVVhwTUZ3kqaL7Nkg0BsUcVVc152GHS5ogKhmJ2JZevNXl1M02ndwk1SsxYIuUScu21aPnkSD2Q_Xt6ySRE2DKEp_4vmMOZK-7GYSUFIKfGO1nqszoQlCUSZ2pRNwv3ZSIuXHC1y-kFEYEjwuMfJimcZPKqo-lUe5-nADi-k1EzB-t_VtAFOO1JhuakGyXVYQeaBKBJwPn_JEXKo8FcNZggU7mXjd5E0ZEsLZm49A8LOfjr_Rxv9FLa0mNJRGoqhnu2MbbH4U4KZbaRkhaitANA4qArnaxjJ8m7EqcGfnoegwcBGRLc23GZLARgVZTC8aQz-9l6BqsI0kunmDgSJzy5XiMIeEFBP3SFz0iYE6GZ0rPkzoMq8FjO0uNHYvrpKlP2B31s-pfza9DGY14OShIP0vBqqnvol2prMlPCOnPjreSCZCEf-cdKk8W9u0BHUC8_epY5rdHl2gzZQ8RufgM43CwecsECgpc87ZnNeuurDCsLyRAQTQ==
+
+I’m loading the orchestration and Homonid skills, then checking the source instructions and project files.
+
+Created identical `AGENTS.md` and `CLAUDE.md` from `$HOME/.claude/CLAUDE.md`. Verified source preservation, installed skill discovery, routing overrides, and matching SHA-256 hashes. No project scripts were available.

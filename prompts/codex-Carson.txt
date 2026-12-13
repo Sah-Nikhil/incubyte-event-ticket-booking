@@ -1,0 +1,217 @@
+# AGENTS.md instructions for [local project]
+
+<INSTRUCTIONS>
+Respond terse. No filler, no hedging, no pleasantries. Keep articles and full sentences. Professional but tight.
+Drop: "sure", "certainly", "happy to", "basically", "just", "really", "actually". Don't open with preamble. Don't close with "hope that helps" or "let me know".
+Pattern: [thing] [action] [reason]. [next step].
+Active every response. Off only if I say "normal mode".
+Exceptions — revert to standard language for:
+- Security warnings or irreversible actions
+- Steps where brevity risks technical ambiguity
+
+Resume terse immediately after.
+
+## Orchestration startup
+
+At session startup, load and apply the installed `orchestration` skill before task work. If project instructions explicitly reference a project-local `orchestration.md`, use that project copy instead. Resolve installed skills through the runtime catalog or supported user skill directories; do not hardcode an account path. Keep the policy active throughout the session. Activation alone does not require delegation or change runtime model settings.
+
+Send delegation prompts in Homonid ultra. Every subagent invokes Homonid max. Discover the `homonid` skill through the runtime catalog; if unavailable, use the orchestration file's embedded rules. Preserve exact requirements, paths, commands, and verification evidence. Keep parent replies terse with full sentences. Code, PRs, comments, and documentation retain normal language. Follow the skill's clarity exceptions and applicable higher-priority instructions.
+
+--- project-doc ---
+
+# Incubyte Event Ticket Booking System
+
+This assessment covers an application where users find events, book tickets and cancel their own bookings. Admins manage events and add seats. The project is in planning, with no application code, package manifest, scripts or tests yet.
+
+## Stack
+
+- Use a Bun workspace with `apps/api`, `apps/web` and `packages/contracts`.
+- Build the REST API in `apps/api` as a modular monolith with Node.js, TypeScript and Express. Use Supabase only to host PostgreSQL. The database access library remains undecided.
+- Implement authentication in the API. Hash passwords with Argon2id and issue JSON Web Tokens (JWTs).
+- Create admin accounts only through the seed script. Public registration creates regular users.
+- Build a responsive React single-page application in `apps/web` with TypeScript, HTML5, CSS3 and Tailwind. Use React Router Framework Mode with Vite and disable server-side rendering.
+- Keep `packages/contracts` limited to public API schemas shared by both apps. Define them in Zod and infer their TypeScript types.
+- Deploy the web app and API as separate Vercel projects.
+- The approved web libraries are shadcn/ui, React Router, TanStack Query and Motion.
+- Run unit and integration tests with Vitest. Test the API over HTTP with Supertest against a real, isolated PostgreSQL database. Test screens and components with React Testing Library. Run Playwright end-to-end tests against the running application.
+- Use Bun as the package manager. Use `bun install`, `bun add`, `bun run` and `bunx`. Translate `npx` examples to `bunx`.
+- Before scaffolding, finish `grill-with-docs` with the user and record the remaining decisions.
+- Target continuous integration, deployment, accessibility checks and tests for concurrent booking requests.
+
+## Commands
+
+Use Windows 11 PowerShell and Windows paths. No development, typecheck, lint or test commands exist yet. Add exact commands here when each application is scaffolded. Report unavailable checks explicitly.
+
+- Run typecheck and lint before reporting completion. Both must pass.
+- Run the relevant tests for every behavior change and the full suite for major changes.
+- For UI changes, launch the application and manually verify rendering and interactions in a browser on narrow and wide screens.
+- Stop development servers and background processes after verification or tell the user what is running and how to stop it.
+
+## Structure
+
+- `Event Ticket Booking System Incubyte Assessment.pdf` is the original brief.
+- `docs/phases/README.md` tracks assessment requirements and submission evidence. Its groups do not prescribe implementation order.
+- `prompts/` holds original AI conversation exports for submission.
+
+## Conventions
+
+- Write original code in a fresh repository created after receiving the assessment. Never reuse a previous kata.
+- Use the installed `tdd` skill for each behavior. Confirm the behavior and the public interface with the user before writing tests. Test through that interface.
+- Write one failing test and confirm it fails for the expected reason. Make the smallest change that passes it. Review the change and refactor while the tests stay green. Repeat for the next behavior.
+- Use short-lived branches for each phase. Preserve the TDD sequence in frequent, descriptive commits, especially for backend logic. Merge without squashing.
+- Work on independent slices in parallel. Agree on shared interfaces first, assign each file to one owner and designate one person or agent to integrate the changes.
+- You may inspect and stage changes and make local TDD commits. Get separate approval before pushing. Keep the GitHub repository private until submission and preserve the full history.
+- Ask before deleting files or folders, dropping tables or running destructive commands. Never overwrite an existing `.env*` file or commit secrets.
+- Keep updates terse and use full sentences. Explain non-obvious code and tradeoffs in plain language. Give one recommendation and a brief reason when a choice matters.
+- Use `grilling` and `domain-modeling` together for `grill-with-docs`. Ask all independent questions in each round, recommend an answer for each and wait for confirmation before implementing the design. Use `unslop` for writing and `homonid` for concise communication.
+- Link phase plans to GitHub issues when useful. Keep `AGENTS.md` and `CLAUDE.md` identical.
+
+### AI evidence
+
+- Preserve every assessment conversation, including planning and delegated sessions. Keep original exports in `prompts/` or provide public share links with authorization. If a tool cannot save or export history, paste the complete conversation and name the tool. Never summarize or convert exports. Only redact credentials, personal information and local paths. Review for sensitive information before sharing.
+- For every AI-assisted commit, explain the assistance, including setup, tests, debugging or boilerplate as applicable. End the message with two blank lines followed by `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>`. Replace `AI Tool Name` with the actual tool name.
+- Include a `My AI Usage` section in the submission README. Name each tool, describe specific uses and explain the impact on the workflow.
+
+## Docs and context
+
+Record durable decisions in the repository during the session that settles them. Save cross-project preferences and key decisions in the memory directory.
+
+- `CONTEXT.md` points to `GLOSSARY.md`, the single source for domain terms and synonyms to avoid. Use those terms consistently.
+- `ROADMAP.md` tracks phases and exit criteria. Tick items only when verified.
+- Once architecture and schema are settled, maintain them in `IMPLEMENTATION_PLAN.md`. Amend it when decisions change.
+- Record settled tradeoffs in numbered ADRs under `docs/adr/`. Flag gaps before revisiting decisions.
+- Put one standalone, executable plan per version in `docs/plans/` when implementation planning begins.
+
+## Gotchas
+
+- Protect event listing and search along with all other event and booking routes.
+- Verify persistence across a restart. An in-memory database alone fails the assessment.
+- Preserve the original booking total after price changes. A successful cancellation restores seats exactly once.
+
+## Orchestration startup
+
+At session startup, load and apply the installed global `orchestration` skill before task work. Resolve it through the runtime catalog or supported user skill directories without hardcoding an account path. Keep the policy active throughout the session. Activation alone does not require delegation or change runtime model settings.
+
+Send delegation prompts in Homonid ultra. Every subagent invokes Homonid max. Discover the `homonid` skill through the runtime catalog. If unavailable, use the orchestration skill's embedded rules. Preserve exact requirements, paths, commands, and verification evidence. Keep parent replies terse with full sentences. Code, PRs, comments, and documentation retain normal language. Follow the skill's clarity exceptions and applicable higher-priority instructions.
+
+## Project model routing
+
+These rules override all conflicting model, effort, and fallback instructions in the orchestration skill for this project. Keep its delegation, ownership, and independent review requirements.
+
+- Use GPT-6.3 Astra for all work, including planning, coding, testing, research, and independent review. Use medium effort for routine tasks and high effort for complex tasks. Apply this to the parent and all subagents.
+- Never use Claude Opus 5.5 for coding, even as a fallback.
+- For menial work only, such as collecting logs or listing files, you may use Claude Haiku 5.5 or the latest available GPT Terra version among 6.2 and 6.1. Keep decisions, coding, and review on Astra.
+
+</INSTRUCTIONS>
+
+<environment_context>
+  <cwd>[local project]</cwd>
+  <shell>powershell</shell>
+  <current_date>2026-12-13</current_date>
+  <timezone>Asia/Calcutta</timezone>
+  <filesystem><workspace_roots><root>[local project]</root></workspace_roots><permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile></filesystem>
+</environment_context>
+
+Message Type: NEW_TASK
+Task name: /root/api
+Sender: /root
+Payload:
+
+
+gAAAAABrHjq2ebSJ8MHv6Dg8vd6P4Ipb_DSz9SYgTIn30TInnQGvKyTLlEwxtYztxBkXuwMwT5c1RearNYHBVwnYcUDW6ROV0NPxJAliAItjCx1-euIqAOtVyRA3pEEZRxUT85AT0UB-y8f3T9-v7MIKeFinGMmf81iL5VnGa2iVh8BRlDH78Z0mgTrWRiU2oPDjnlge2nHc8ybqPuPxod__PoBfVrD3IgGABgw-1TcFEScvseJlkqCduxMzwJ54XYjbdHMSRFg54-6-IZLCc_Klt4xR8x68lEzPkrn6Wll3Dg72sPJNLRIEQoIF829N9KYeBxGZsyb6LFj4YkcSQ7j9zNvPSQUjn2WYAW5qRqoqf_lq4kvsvKvrEaTY6H1FQkdyz990VvUXUTa8tRSlwn1Y57xWvTJL2mIYqibBlnTQZBGrHD8OYAJAOsI8dZEiJeWOQpKEYw43geD64pKYTzd52qVI85HikvC3_MyzmD4XqUPAyd_zn7OZV7KXJ_sTmEPZ1SZvSumUEo1FraCS4DAOBLj677RFlIY4vvIb_RaQVq2p4vB543Z65c1YhuOo79M5PDbED9x1mc0JnfT1ea5jwA25xr-lkEzadOG3dNb-VkW0ZijP1QSKcfg4ztTr1LvJwkX2aPxoNo5oPqyVO527t47MHUkFZjhj-yAXq-igg-bC-IW-IyCH7Cx-ac-gvWpoZa2C_yVZKlR6rJP2Hr0z9cUKVHz6fOw6m599MrJKB7rxNXRsA6emPeDN-oZc_z_SIEI0biNA4USq__cBaVhFJ8_oeyYc9ygjwlr-JriyljR9NWDBW5EL128wU1sBoqN2n96NoNTxfPT9hW-bqNLWSFH6UKgNZYLbfC1_pA8vATROsaXYv2aASzED3gFQp3BRhpG4oe7dQieTyYCUvn7gsBtCcd4YwpTxmiE2v5PAT0TqtXjNQn1bwRz5jwn4T_zODZj6q7eqrNf-T2vnhoRpkY-jvy1iZ4xhUHRiuEWpeQQ0CYbUZeDt7Q7METMdvQKVjdjpOjY--9r_z0t_xlDMLrmTI2Flq3BIcAGzpidP2hb6QNDgcGEh3V1FZaLxEKOArNIKwy8wZKx-aUudexdNYLp-01tVR2QfpcCXmPihHAp5QBX23JJ8ArQy0UIhYH6SHuj3uZsoxtGC_svenE8vN_rJZBTWaLGjjCRV7hqyRl2e0tf8aVrW54bvSpPp-qjLRxNsVHCsno8IFbslsC3_yGOvfT5rWFPy-LTjRcDVyXSvb0I0rJbpRcCsvpm--hVU642ihbzsNiuozHi_a8D6XByi6I-rF_6DTMfMWEE6z0ulbGR8ZgnPVjszj1sSo2EEThsT5tLROd3eBdwy7TuaiLfwyqDqZqdXhcXzeo4UT_Mxo1H-qlFeMeX2p6bTBDxTuJdaGMz9sR5tW671HQ7QunM1XQL4vCl0sp2-UrLP8ueiK4CwYs2v23P4BP2Hcz8Z2J1jiU7SMPoSw7LNVE4t1QuNUcLV4_BycPcesvjE2atJjW6mpAKNXN_DhMXIyYkkDPYM4D2LFm2Q1t4MMjvwUaAzHvq9hqEzmcaV6m1CpJhZCsTcn87cNhfKYap2iq87sqHmoIAceVUBwmHq19eJ1MNzKEg7iZ0IIqOkzc1wuMK7ZhGAkdSA8DTQKgvNiZAM6ZDFaGg0QcMWAApLp01kmrj-defThFKviMFzgbNoLitVOv4-VNIYAhebLfpdjAhvRRwPaNGPEh5M4EZYLP-WBXRlc-L0hisP03S576JrJKBq_JjCMiF0EHj2x4gwU-npkxyiOLyrpas1PlfzR1zUUB1-jqqdyOE9fBAzXmbowNbiOVoo4WqFCe3oWrLSIT0zE8J1LLwoOrMLfrwJfXGRs4JXbq6svqbChDGom59v6ypFV3DIFT8qRfDZY6SLzhCWkYvXlCJctNWYSUWPkKW6Cvl5pTf15Kv3hQrjCOoonU_Zy9F7kersP7InBz_QNDIk9WHrYrfeesA2JWB0pk4XGqA03FIQpqTLs5SsrOYn0IK6T-rImLZiy_YfzHyzgjJ3tfZ1bGdSpffBZa9O2YfR-BPXe5qasgyvp04IJEwZ0vQiegGm1KV70f_EJYo5wNs48vRdGrroYS9LOiuogoTE73EsKZ8yzgQV0eI0dW7qFiX8g2SMdLu2ni3sakS9Pm8tuzb6-EwpvZmInUcDmjp2Cd_plrC9G1BnBINfN8Wjk0xu-X8yqcWyirVQ7VSDROoLmDbGt5jkOFFILAfZE4Cu8waZ6z35AjBjgj4TnrJsqYRR47_hwIN_LBmLrCtKOcFZyqv-4iNzECJ9o4PM1dkRP3-MM1J_DQaiJLw0v2LPs36CZl4xOqq6Leu8-8a9S4SvwflhfS-NdfIqThfpOaQ-j4TRT7BrZg==
+
+I’m loading the orchestration, Homonid max, and TDD skills before checking the API requirements.
+
+gAAAAABrHjrP02RPIJeUcjA5vKMFxpyX8BrizDz99k-oLOllFh0iycMuEwZ-xiI7nkpP8ff3K2MCzo_kgsEvhezmWO72jVV3UJQcz8fE1HeFUWcXOHG2lB8ISlGIhmItfafPJMq2GUFRqkpOETbEerJcXJuL5myEcsCRvdPxlEoytAuPyV36wEl2FyTMgHU-Jwmja94BruQMl6muACK-1vWIV1WVPRXraLwdDoGa4jijAyAMXjV3UUpKCOuiZsGInaPDHfKKPZHTAa47nxsjH3pDyiWHYMKDX1pRL-Kou4WlltBn55YmDdLr7GSShSbcd57iquFEv97l7Mz1QlX4FJ6gH6jB7K9kCOGGhJooqQs-j80QR7PCEc9pzG5AhMiMo_TA49VViqD57DrcNJMQ6G56f0Fba8PZ1t0nvD3sbKYB72E3LqpWF0l1LoIS3QKolPXXzycr95rrxuE5xuNRrw4BTMU6_HYqm5vsWX6MIo6NoIYRda4W3USaGK9t20dIOR3KFYbzzuWb2Z-sa2aeQGwLvLcSjejM7QS5WqAazNGJ3SufI3mOlo6egBshumIkCOTdXJidBLtRRpCieE-476Gi6x6hrf-ACEmbTLzbmk2SasGWIYxD1W8ZWKMYc_QtbwkmJngQH4Lx
+
+Message Type: MESSAGE
+Task name: /root/api
+Sender: /root
+Payload:
+
+
+gAAAAABrHjrcPqbx0lW1AFPYvkuKe9dtF9KdQhla2uTwDY5iuzFQzFPjk8ridindvmJJwWFOy2NGOAE2R6nka2-bQ2zLOjgBYe2k7UFMd9Xu6ST3ATHO9fD2FXwSVnm7AKanTA5um7m2VUBru4FhvDwcSPKDygjEGupIGgEttVFoob8MKn_ubuX0ikAhIi9VueKd1ikCT4W8Ts2oeNt6LXsLTHKDG95zr6MauQuXQJkjovjVCzXxWTfhgbcu4Ut6fSGOwQTHUvhlTX7tbLlDqOQnRyVq5rIvOVnJpNpyixckweZf23ccpaLws8Y7yH6L5UdWupRkfK17b38zlqpAa8zBW-rM_DABJwoi0nUj4LqiQNlpU6cLUeImwEoqFzYH-3njYDeXHHTf8numEJSS85O4rp6LGPN1k-4dtf7L2WTDZlvKmRBMuhheFxfWGOapluWmj7K6yRUXEXaz8SXCT_s9-jdZcnDWTEXK9Q4Z2TUQHIniAkWrDpN7jR1Do9OQwfOfRPElKbb2SGcTNH2peGO2AYKLccXv4Pp9zdODkHqHJrAYBBf7aURJfdIUaO500WqgBs-Efqekta-svjju64IV_ePQPctdBd-mMRPxmErvhmgbtEefjOSOCI12SN-oU3NG_Ujn8V-Oxr3mGBwlLYGr3pcR9bm2Ky1zmSP13oGPMefyPygwE8copqYA-PfOu9PTyMguKHJOj9-5a9LqQSdtVtFTo0s5nH7_BCOOXrG1PCW8fRFHakApt1WB-Dux71qd3Y4mPI6EVMAfaKRURadT82j7Za3-yLjJ9WPXED0t86MM_o3LWgkfx54rel8xDlieNK3_V3lmOHticCNAblA_09E1ll4QitHlk3Uu4_FvsfAH7A0hVaNBpftN1o5b9cS3GTE0OYQAG7yAhWPZQDH-1DN_gftdVkP043-FgYYNtBubjivcm2jSH06rqx1H_01qi7QXRU4U7tl3t5qw9a9M3JLhUnGsvw==
+
+Message Type: MESSAGE
+Task name: /root/api
+Sender: /root/web
+Payload:
+
+
+gAAAAABrHjrusMdSmtNokQYg_ZNVvuzWe3TxRSD98wQe4vZjozZp9k3v2A53X-sBW0pXfrITg3gL7AKHnYwAdgON9xsDMnNoYl9uJffo39hcCv-Q1fX6QlrvzTsx9Gxv4W3FTY3w4-e8PZVH-HqZSvDPyC9rHRs62s1sGWtX6I7U8oAI4Nx6QQy8PfjQKQzoy7occasrX4Yv_GLs55FzrkTPGy9o8R-jww==
+
+gAAAAABrHjr0oOC5iGI95B6xM1bhvTE2IzmcxRsqh2cOYHCoOIqs3HAl4RLI8-0jtS0I4WXzTarzdtKq5emTT21wkLrJWCyDLTyUWkQIrMAR97GGuGw6_HPVpEe52RYAq3_53EAzD0hWY2NGixSp7D6sdYAj8-CVxsbtR16_x-fcQIgeWegxN9McQca-z0AWGEkTakBGGVzg2xGrhhIs7_XHkawbhLjmm0ndQmEgRwE37npUf-XfpGog9Lkqmrf_Vh4h_YQ_gYtJEtLdMCBwep1n3yN3msFAqd2xBXQVIkzUS15ZHokFn6w5sP-l5hgSkarELlbioL0u
+
+Message Type: MESSAGE
+Task name: /root/api
+Sender: /root/web
+Payload:
+
+
+gAAAAABrHjsOBYbm2Sij8ZHlQiTwPlW_Bi4FXWaplX0E3hftnk35PQYJkMRSC1R9Dvzd7DtuCoUDsxU5w1Rsyl3Zo6UuxNxUWFtUsaA3_LCeIIM2VpPFwb27rwr-reHH9CG2KpKbSOWbIZYCDTv74G-FYVx0fWZ7aS74VPDwRw-UP_4aCSFslS3JjV4XT3HS9ErX2hemTc0nXB0dvOodeajzfHot0Z20-kTe0_rNLpjmkSo4S1YX2hrvr9xhw7g-MGVwhp3PsTv3GbeEAd5_m_Ed6ykTA4TmgSV543xfkiLeIicMspEwVJGSmrrCvh-eAAi-u1_FXWcy
+
+gAAAAABrHjsbtm2kvjvCrIA3_UwW-lKHs6LhG6cd1PBmnd_vxjfajKK3muQ79axBaZpihf_9PIB-2kS9ssRBcrEaTgxv2Gg9RSs2QuCRnhZ2d08ysHBXoa0IZxq7fpB8Yf_ydO31Kw4H5J8-ri-MWyaqFEh-WECLmoizWhac_wZCy2nbPUOBF0UXDxN1wwopNIhj7pSRdjQ_aO2TNdPP0CQbtVQoINPGqwatnM-PPRMGXU8_94LL6V4rC_100nx6-xZN99AVosMYyFgGh3LbrgM6GAVxhbAjax-sfhPg8fIrzvyceAQ8cRk=
+
+gAAAAABrHjs9v0GIaA2ycRsZF7E5Dkdu9smyRFJDqHJ_0IuPkr7ETmGRJ4ADwazKemiQeAWd5UNld2vYUWDePyGCOLAwZvOpsjx8CKv-9jJu8ctoUaYPqTFqPcEWpWsWWX43OWZh8-Y-4UoARTrz42_hPxKoQUQd6D5rP_y_QuYxDNcjXXSqn9dN0D7elgiOR1qHSnsqrRH4sbZMcWDpjZjYnvGEXN40OS8DQB3b-Xeqg8thL_LjwRw=
+
+Message Type: MESSAGE
+Task name: /root/api
+Sender: /root
+Payload:
+
+
+gAAAAABrHjtNZ8G_pMCpHUcdLu83q4XG5CIAZ7sZaeSJNPXJoPeEqtu7yc4BuxkqRD5TcEZmSf8Q-1Cdg4KjPUwNra_FF9_Ai_DDdSDHp664r72vWAcuUaVvxlJz4Kbj8by6dAFhJr7nfDasL5qJFwfXGTlO-RX2xIlC-OFdZEFxbhf5tElMPA9wbfjrjUKBptwcUmORuog-1ZWNl7RgQuGX3w00RkVtNL3Wx69nVOLsr57M8ESgNHrJGvJlXkON3SQtvfPCHS3z5gcksHP_51nVtf41KNUXtJFSsGLqn0By56cywb9Rd0qRIg6OhY4UfBlzbhEJsWerKG22GDYHZlYRVROlQK9tL7gLCIrran2HImjNSiPGdzGINMu5YciGJUBWomdvzULWIo3iVWoaUuln46E-PtDKXo02uM9waNL03zRikCdAnuHSe-3JmzpD8DEF4MpkTyctuYE0s0FX2OmIKFz6QjxxzVdAb4_LKTdu13d2i7D_wZRGD2E_W9S1s0m6cGHjTNro
+
+gAAAAABrHjuWpUoApU8ucjLDaxlcbbHl-6toPgF2MkLbNI2HREoTb7Lg0_g5dU8B0igOkFQ5gIBncy7R5UXkOiNgLGnM6qtPT6jrV8aCtp-3eIUo2j6xAnIFkht_8pNaqnzS8XWo1Mr2Sqk4dhNtMhO0SnokEfNKIztKBbU1NoJo25jisSkjd3A2lHQz8Ma6k2_wezyW9OmGUzQCZcCTCEm7LzZmn1xyz7AXWDk_aFEg8Y71jKRLWqMXQOll1qc9jcJn5DXXD64uA4AnWLR8rAACfQ6YLMC4pFx-j_C7QQ_FHmjimSKVkuZeoCEOdf88O4F3cPk7ImDn
+
+gAAAAABrHjvdt4Fh5VrRUNBkrAPe87xc2yq54EwwFohKhLbeOTvEnjlVLaxkAtEYetzug_c8VQVI7sNnNBdC4NSbdyvcLUJMfjNxHZlcKs4a5PoIBXP0akL3QlICOrGZjGyChzFYfFSIKXvHowRhqcUXJ1jX9aYLtbv-_Qjvn6bhWZ5mAF5TU0SvTNpLma3EhsKhdIgz-X3dPNBerV935NaFlvOVGb_sr3qyd2iel58Y_CwMtINfRQVFcbRirNjJDxDDd-aqz7gjx_eh5pb3qC3VXl9wimzJEhUeUEwjvQqVShDdWMmbBbQkietkd4rbcmmrygDOIOW49uvkoVqh9H6lRV0FdZXKcdNkNYmuTrje19C5hfr0q23Py1unfZ6wV0XLJPCYyoVG
+
+Message Type: MESSAGE
+Task name: /root/api
+Sender: /root
+Payload:
+
+
+gAAAAABrHjvoeQsyUC6Oc4m_8hEfGRSgTfnf9YyYRZ0JTwYfdMX7oaDqYfPSyw0izZHXQtj6Ej-IjbuYQ4zn7tJatfWTdXVf6QzZrzI-RHgcxYdXG-pqAhnj4MGrH0axNuq0uNW_7xcbVb-6nMoML1eqYRdqMQ4QgoYbQkrRaMXR2f8xhDqG2n1KmUB_ef_-L4a4Icof3xDntT33RYazechlwz4jXf3HAVcjoA75YYM7v8hS8SVeNK3O4fmR0gkwoWWYmiF7pSUAD_KGLDZTd-JpXLIE7nmyYxCesdqX7tpRUh_KgrVz5K-qhuFvlYkL5ok4_1ImI0TIOnk0MS8-2J6E0olTEqswnmA1bhktTNq-MfXOy2P8LNG8ejmhvF19aLkTJEc2nkCODu3CBuvsnXnWc7SzHYWUkAgAuZ2a2dpUCGu59rMcwRs=
+
+Message Type: MESSAGE
+Task name: /root/api
+Sender: /root
+Payload:
+
+
+gAAAAABrHjw6Y_UXagAKDS64knrnMT7qPF75KW23krX-5JvgFDFtUrAW9I-KYC9dUVKh9n4XpuMMIHWYu4ORoBEPA_bAXALHgTh6ogV93trgIppuJRUPHcgTdmQ5I6r7XxSnKOm5NxoaJDxoJ7FS5pZA8mD7VxY-wqloWomX8LJ5O3vc_fa92Db_l1clVxZ8CtUUZXArEaY480se-lLau-JzSVjOExNmNF9gAPkhGdW1NqrsFCPja3MX1a0no8xsUw2sKMUl_0YgpE5cV5ItYGEO0dLXwzwhc1TCspXvZUHuq5CpYg9Jxt8cksJJzuYDhU_EgSlTfRdv5IPsK1kdDEoCk0ux3CKVVw_4uruO68zyMG0372E1ckhmWOz00nk5QfeYz-w0KJMINMbDbnZGhLAhrIieo0eovheX1Jd194mvt8Pd6hgb6xhA37xWbRxTkNXDBqtc2nwO_KrEjzXJzPIIS9OgYovskQyqrgmO4YiLocyxDXYnRB996z2hQ2V3dp8vP2akh9iPOLVs3r8AgmhA4BBaXrb8cHWnmsHydYcN21kDzwXv6Cc8P_tbIRm80kSBOypmervsnzp33i-elgKXeCfLbdlR5g==
+
+gAAAAABrHjyXjeKAUMm5OP2ATI92pfYxxxQ_Kc9ZV0CDgrd7NnDA98_v_nfdO7AhzTAkgttnKgHBS44Efdbwx_QgvTU22s_hkeIW5e8j6FPdgHefqwUsvwhgeT6PCYDuB2HFGeexn_mEurE1x9xHPhfxFV-193k96Yu75s7kdSOVoSSiZBfUWadGPFBwYIexc_Q9pm6S4L9JTcVbaInLx5BXb8ibNzyc8c5ptqFQBGLJlk_DeOmJ5UFz0vHVkTZmxINJJgU2ZLYV10I7iaysqDTUjQrggqIHiw==
+
+Message Type: MESSAGE
+Task name: /root/api
+Sender: /root/web
+Payload:
+
+
+gAAAAABrHjytiQ6grVEJeC27BrJfCOCfyszoraPuQXyww2c5dXQX1H4afDhOsbCwwJHjQbz6Y6DAl6JUB89KErT6jkM0TQQKwxJHAfkDELtWr4EFKJQB43sDPT2exz4KnqIT0kNIX-tvvSrTPwAExWIdboji9gaxUa3tQqzPgvDA_znNtPuQH-Jgs2H3ERbFYRMpRyIwK_Pm
+
+gAAAAABrHjy1JeRcsdbYbjmomKzHBLypNPzx29ugcAIRR_mHm19ikfm-BahSm-KKMhRiYMLg3vkYN4azvXeU14vFKaKlGqDIm-wVvfqEDa6LmVlYTt4dJhjEL86y8eyjUcl0r6BzWeXoR-Nwtb2qtK8MIF2z3wys67r3YkXDMvaQBsThoq-Mih1JslfhFWG5ubf5sBbr-816ygkLcKq0zx0eT2c1jo_i5GJXDwGAoMIvHW-4zCAbLcA=
+
+Message Type: MESSAGE
+Task name: /root/api
+Sender: /root/web
+Payload:
+
+
+gAAAAABrHjy7skoCaEu4rlcYGuDoFk97X-DuMb-34TzeSE_m42a31GzmXU0oSN2h-8Wu1SC6Qa661jhC2xhsoxl8ikYXPSZcSCCW8ST-vMgqkV0-Zhl7iqJE3dJi4tyCvFQzDY_Hs0oz8vgaO4I9NdoG-iB-cUAvvxPiBL2yaMWstMQyeI5Sn4Y=
+
+gAAAAABrHjzitue4O2flUnbdHCoW4uRX2BXXoA1JMFZO3VDZ5qz8b8yVebu1_MfD56HE9ARshfrMQXWPnf-YSKvCazS3YL49qBs-P8UTKgYDl4TGeukkiwUcxRl7UUq1o5lr_cD626ApbRdhcKMs2L1FW7xHVnC4CYqI-VOG4U-8UpDMaEvArWRXKtfhYMLQ20HkWVrO94tZvb1DSVOUAwNIWgxv3vqzrSCmtKFUGwbrFeyZYF01xD3lm3WF0C1H3W4dZ9a9I6_JHuDVShYNkzuEjO_dQKJI_g==
+
+Message Type: MESSAGE
+Task name: /root/api
+Sender: /root
+Payload:
+
+
+gAAAAABrHjz2IqJi4G2l8umOI0awWM00iRXzIvaMQ8DSEhGltyyrtzmHmgAJlvS2EpfMA9e_Afuz8sQk8rNoCSsN7OST1mDHQK80xdq-JftAtkxWJWX62_53uVvJT1rQvWSh9YvDMnMUu3GHTgdFVnkH4LhLRZtxhV0JpG6xehmBPLhNA3mL16eKm_IPrYg2BUvau-GaHRr-jADts8j5lWKY_D9FMx6roYi26pvseDrljmuSiiVokpFMjXZdkjIMkt1VlRne7vPd_LRtEgUaA9A7oscM8zXhLQ==
+
+gAAAAABrHj2DoVlZTacpIs4R91bF7GGdcamPD48439iMvPxEFbpbKjMuLRABYzrdmnWYnyk7XcJlTGxK0z_LmwgdxSBic1Sc965zQgOmKuLXROx0EPmk-BGRUsq76zlwN6GN0YchNxYKZNN01k9BZ4xIxjTzv32nfIq74e_LF7FIoFFSemO4xbmmDJYq64SEDE24b5y8kdCbB0IEUOaUMU9xRDlShrlLVzLAshLy-JBE5Fl-FLkPfx5Wc7aDp6o10hGeYT_8D7jCbGZyOqDNij9nVoW0icrcCjzW0ngzMZrtr4snLGMn97uj-J4C4TiZC-mqpW7PDf8zrColXeRZrsiTj3yYY6_IzPOAuTcek6kBkXRSBzB9JLs=
+
+gAAAAABrHj3Q0-RddgT57HumqIjJV69U3FO_BC41aJA9GsgGoziggv7mnraNZVail-kiqiF-laRXpg5cxjuEsd8vejj3RNFXsie0HESHtG9DfrYFxkO6U7qA7aivDKRdfack-n_CyzXXDP4BaKStjLRBp50SiIB7LRpRFByRA6jd0nCX6IRJeUxth_SfVIeKBhM30fswmPkVeQP9pJ9tos4K-dVggsNa6QS7lHToCnQ5lg9y87Qq9WN2Xfi6sD6E5HnirQdMM9nqDTMNotASaf-SOy7f6AyD1DPRUdVh3Ua9PeASe8VFEkivFlG2ZRWw3boGVsPbaB8l

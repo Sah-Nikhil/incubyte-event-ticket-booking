@@ -1,0 +1,41 @@
+# AGENTS.md instructions
+
+<INSTRUCTIONS>
+Respond terse. No filler, no hedging, no pleasantries. Keep articles and full sentences. Professional but tight.
+Drop: "sure", "certainly", "happy to", "basically", "just", "really", "actually". Don't open with preamble. Don't close with "hope that helps" or "let me know".
+Pattern: [thing] [action] [reason]. [next step].
+Active every response. Off only if I say "normal mode".
+Exceptions — revert to standard language for:
+- Security warnings or irreversible actions
+- Steps where brevity risks technical ambiguity
+
+Resume terse immediately after.
+
+## Orchestration startup
+
+At session startup, load and apply the installed `orchestration` skill before task work. If project instructions explicitly reference a project-local `orchestration.md`, use that project copy instead. Resolve installed skills through the runtime catalog or supported user skill directories; do not hardcode an account path. Keep the policy active throughout the session. Activation alone does not require delegation or change runtime model settings.
+
+Send delegation prompts in Homonid ultra. Every subagent invokes Homonid max. Discover the `homonid` skill through the runtime catalog; if unavailable, use the orchestration file's embedded rules. Preserve exact requirements, paths, commands, and verification evidence. Keep parent replies terse with full sentences. Code, PRs, comments, and documentation retain normal language. Follow the skill's clarity exceptions and applicable higher-priority instructions.
+</INSTRUCTIONS>
+
+<environment_context>
+  <cwd>[local project]</cwd>
+  <shell>powershell</shell>
+  <current_date>2026-12-13</current_date>
+  <timezone>Asia/Calcutta</timezone>
+  <filesystem><workspace_roots><root>[local project]</root></workspace_roots><permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile></filesystem>
+</environment_context>
+
+Message Type: NEW_TASK
+Task name: /root/facts
+Sender: /root
+Payload:
+
+
+gAAAAABrHcWGf2iq-N2fqSwXxssnMUHbo3WOw29iS-tbHRQOCj6Nk__xKK0-pX_4Zbarb05rXFOEGHnroR0yvvWwuiIcn1WX8CQiNy8z00yH3oboKWDDX87GeYIwS21oWy07Z8Vz5vmGDCzK85rq7DmPGLwT_DhQPA_EmfHI3hwzLzyuV4t4ELnnsa90UscvpE49FIHDzdIyc0FJRCKbHhDjWg_Z-eUbX24q2T3PZfcmLFckmFrGTCZw5X6pLX80KA4J_4LTJGM9h2Ap7yF3Yjx5IKhUZFVaFVL45U2afdr2SnXTUl69HKQbQhATurB85KN_ZMc7iemcBOuNc3O_6UpwgjLzAK3H_41Qp6eE2chdVqJv__C7XvE84dfHY_vSTrInwRzrHPsFT3hGDTuM6yu52jAfXXx7QT8NmByYSwbn_Yy_uIFVCPENKPatb88JxHp4hIg_wpm-rxl5bqm_sj60TChuW5uvN_vSB1M_pASqwHiqicJhxpuNK3CS77Q7MNMQpC7dn8LFKazz3rznk7KcjDbCRNGWHAtof-whAED33Miy9e_puZAs7z0GbqVQbI01YtiawdDnbgoVHwFcRWa9kt4WlqHQa7V6-yaRjqC0vw0rRbpifdS-7TGqqreW00-B4HSQvnLxLK87ZXN_NtbEGf_2EMq216Swf1RMx76q3DeZ06rE8kFo6AUe0VF7uukggoVmxuwV
+
+I’ll load the orchestration and Homonid skills, then check the repository and local tools.
+
+I’ll use the PDF skill to check the assessment’s toolchain requirements.
+
+GitHub identities differ. The connector uses `[personal account]` (7 owned repositories). `gh api user` returns `[personal account]` (52 repositories), matching local Git author `[name]`. Neither account has a repository name matching `incu|ticket|event|book`. Local `main` has no commits or remotes. Node 24.14.1, npm 11.11.0, SQLite 3.51.2 and Python 3.12.10 are available. Docker’s daemon is unreachable. PostgreSQL tools are absent from PATH. File-backed SQLite meets the assessment’s persistence requirement. :codex-file-citation{path="[local project]/Event Ticket Booking System Incubyte Assessment.pdf" purpose="source"}

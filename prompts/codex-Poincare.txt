@@ -1,0 +1,169 @@
+# AGENTS.md instructions for [local project]
+
+<INSTRUCTIONS>
+Respond terse. No filler, no hedging, no pleasantries. Keep articles and full sentences. Professional but tight.
+Drop: "sure", "certainly", "happy to", "basically", "just", "really", "actually". Don't open with preamble. Don't close with "hope that helps" or "let me know".
+Pattern: [thing] [action] [reason]. [next step].
+Active every response. Off only if I say "normal mode".
+Exceptions — revert to standard language for:
+- Security warnings or irreversible actions
+- Steps where brevity risks technical ambiguity
+
+Resume terse immediately after.
+
+## Orchestration startup
+
+At session startup, load and apply the installed `orchestration` skill before task work. If project instructions explicitly reference a project-local `orchestration.md`, use that project copy instead. Resolve installed skills through the runtime catalog or supported user skill directories; do not hardcode an account path. Keep the policy active throughout the session. Activation alone does not require delegation or change runtime model settings.
+
+Send delegation prompts in Homonid ultra. Every subagent invokes Homonid max. Discover the `homonid` skill through the runtime catalog; if unavailable, use the orchestration file's embedded rules. Preserve exact requirements, paths, commands, and verification evidence. Keep parent replies terse with full sentences. Code, PRs, comments, and documentation retain normal language. Follow the skill's clarity exceptions and applicable higher-priority instructions.
+
+--- project-doc ---
+
+# Incubyte Event Ticket Booking System
+
+This assessment covers an application where users find events, book tickets and cancel their own bookings. Admins manage events and add seats. The project is in planning, with no application code, package manifest, scripts or tests yet.
+
+## Stack
+
+- Use a Bun workspace with `apps/api`, `apps/web` and `packages/contracts`.
+- Build the REST API in `apps/api` as a modular monolith with Node.js, TypeScript and Express. Use Supabase only to host PostgreSQL. The database access library remains undecided.
+- Implement authentication in the API. Hash passwords with Argon2id and issue JSON Web Tokens (JWTs).
+- Create admin accounts only through the seed script. Public registration creates regular users.
+- Build a responsive React single-page application in `apps/web` with TypeScript, HTML5, CSS3 and Tailwind. Use React Router Framework Mode with Vite and disable server-side rendering.
+- Keep `packages/contracts` limited to public API schemas shared by both apps. Define them in Zod and infer their TypeScript types.
+- Deploy the web app and API as separate Vercel projects.
+- The approved web libraries are shadcn/ui, React Router, TanStack Query and Motion.
+- Run unit and integration tests with Vitest. Test the API over HTTP with Supertest against a real, isolated PostgreSQL database. Test screens and components with React Testing Library. Run Playwright end-to-end tests against the running application.
+- Use Bun as the package manager. Use `bun install`, `bun add`, `bun run` and `bunx`. Translate `npx` examples to `bunx`.
+- Before scaffolding, finish `grill-with-docs` with the user and record the remaining decisions.
+- Target continuous integration, deployment, accessibility checks and tests for concurrent booking requests.
+
+## Commands
+
+Use Windows 11 PowerShell and Windows paths. No development, typecheck, lint or test commands exist yet. Add exact commands here when each application is scaffolded. Report unavailable checks explicitly.
+
+- Run typecheck and lint before reporting completion. Both must pass.
+- Run the relevant tests for every behavior change and the full suite for major changes.
+- For UI changes, launch the application and manually verify rendering and interactions in a browser on narrow and wide screens.
+- Stop development servers and background processes after verification or tell the user what is running and how to stop it.
+
+## Structure
+
+- `Event Ticket Booking System Incubyte Assessment.pdf` is the original brief.
+- `docs/phases/README.md` tracks assessment requirements and submission evidence. Its groups do not prescribe implementation order.
+- `prompts/` holds original AI conversation exports for submission.
+
+## Conventions
+
+- Write original code in a fresh repository created after receiving the assessment. Never reuse a previous kata.
+- Use the installed `tdd` skill for each behavior. Confirm the behavior and the public interface with the user before writing tests. Test through that interface.
+- Write one failing test and confirm it fails for the expected reason. Make the smallest change that passes it. Review the change and refactor while the tests stay green. Repeat for the next behavior.
+- Use short-lived branches for each phase. Preserve the TDD sequence in frequent, descriptive commits, especially for backend logic. Merge without squashing.
+- Work on independent slices in parallel. Agree on shared interfaces first, assign each file to one owner and designate one person or agent to integrate the changes.
+- You may inspect and stage changes and make local TDD commits. Get separate approval before pushing. Keep the GitHub repository private until submission and preserve the full history.
+- Ask before deleting files or folders, dropping tables or running destructive commands. Never overwrite an existing `.env*` file or commit secrets.
+- Keep updates terse and use full sentences. Explain non-obvious code and tradeoffs in plain language. Give one recommendation and a brief reason when a choice matters.
+- Use `grilling` and `domain-modeling` together for `grill-with-docs`. Ask all independent questions in each round, recommend an answer for each and wait for confirmation before implementing the design. Use `unslop` for writing and `homonid` for concise communication.
+- Link phase plans to GitHub issues when useful. Keep `AGENTS.md` and `CLAUDE.md` identical.
+
+### AI evidence
+
+- Preserve every assessment conversation, including planning and delegated sessions. Keep original exports in `prompts/` or provide public share links with authorization. If a tool cannot save or export history, paste the complete conversation and name the tool. Never summarize or convert exports. Only redact credentials, personal information and local paths. Review for sensitive information before sharing.
+- For every AI-assisted commit, explain the assistance, including setup, tests, debugging or boilerplate as applicable. End the message with two blank lines followed by `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>`. Replace `AI Tool Name` with the actual tool name.
+- Include a `My AI Usage` section in the submission README. Name each tool, describe specific uses and explain the impact on the workflow.
+
+## Docs and context
+
+Record durable decisions in the repository during the session that settles them. Save cross-project preferences and key decisions in the memory directory.
+
+- `CONTEXT.md` points to `GLOSSARY.md`, the single source for domain terms and synonyms to avoid. Use those terms consistently.
+- `ROADMAP.md` tracks phases and exit criteria. Tick items only when verified.
+- Once architecture and schema are settled, maintain them in `IMPLEMENTATION_PLAN.md`. Amend it when decisions change.
+- Record settled tradeoffs in numbered ADRs under `docs/adr/`. Flag gaps before revisiting decisions.
+- Put one standalone, executable plan per version in `docs/plans/` when implementation planning begins.
+
+## Gotchas
+
+- Protect event listing and search along with all other event and booking routes.
+- Verify persistence across a restart. An in-memory database alone fails the assessment.
+- Preserve the original booking total after price changes. A successful cancellation restores seats exactly once.
+
+## Orchestration startup
+
+At session startup, load and apply the installed global `orchestration` skill before task work. Resolve it through the runtime catalog or supported user skill directories without hardcoding an account path. Keep the policy active throughout the session. Activation alone does not require delegation or change runtime model settings.
+
+Send delegation prompts in Homonid ultra. Every subagent invokes Homonid max. Discover the `homonid` skill through the runtime catalog. If unavailable, use the orchestration skill's embedded rules. Preserve exact requirements, paths, commands, and verification evidence. Keep parent replies terse with full sentences. Code, PRs, comments, and documentation retain normal language. Follow the skill's clarity exceptions and applicable higher-priority instructions.
+
+## Project model routing
+
+These rules override all conflicting model, effort, and fallback instructions in the orchestration skill for this project. Keep its delegation, ownership, and independent review requirements.
+
+- Use GPT-6.3 Astra for all work, including planning, coding, testing, research, and independent review. Use medium effort for routine tasks and high effort for complex tasks. Apply this to the parent and all subagents.
+- Never use Claude Opus 5.5 for coding, even as a fallback.
+- For menial work only, such as collecting logs or listing files, you may use Claude Haiku 5.5 or the latest available GPT Terra version among 6.2 and 6.1. Keep decisions, coding, and review on Astra.
+
+</INSTRUCTIONS>
+
+<environment_context>
+  <cwd>[local project]</cwd>
+  <shell>powershell</shell>
+  <current_date>2026-12-13</current_date>
+  <timezone>Asia/Calcutta</timezone>
+  <filesystem><workspace_roots><root>[local project]</root></workspace_roots><permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile></filesystem>
+</environment_context>
+
+Message Type: NEW_TASK
+Task name: /root/ticket
+Sender: /root
+Payload:
+
+
+gAAAAABrHjrKyZNtG1bbFYfVjjb-PLbE4LhidJbcZNDrWklt0UsJbjcbh1UwHe_eArV3RXAEft1gmtqn7mNyiqGHggMXqSJ6M80kpCHlUOVpRZpOeoHXUehVKTAMaUcwaxSE3Mb_KahZ1RQCzrnQPuWRWNdyOEgy_vV8ILTC_nphDMcyqrqOuPasYPmQMsTcmOs96_xvTNOtDLyoeEpGW6-_jQI42f0x8kUWrQ5TmKC6jYX5HCw_9jmJkWMyQwQsAgNDQZO9DaH-nKhzWLxlqEMni71yusQLvXOjs-3kn10D0vxgbP8nXrcfBboN2Xqtuf0jqaEzaeEBkhQT39ozIoRaZQvxu5ljbBe_R-DxufjwdfMTDOc-zsgbcxUqGSLH8L8yvt208xHn4_wVewQbhwYS98THJT-2G4_eVrZU-XwpHFZW9_szHfBR6GaZi3cmZGw9Hm4yImG7p0_vUepWVTPRODPAEGM6RLThueceZF-WfKZPOJz8lOYcKcvfMT1nsFKDdjpJYr7on4aQlHDtqxqEj6xbF-x9Y9WJVgVIEWq9CaUGb94y6heaxFY7fQ4w6kIBxrhRyKn9wfd4G7MxBr8IzHVQUH6gcDfQr5q-foMIZsAq99ChpjRML67f-0aEXr1WwqtPu0X7z9cCXTFgOLfrSPYGi79qv4rc1s_3UAjNLeESaeANy7mCFhgyFYudEQh5mSENi2BA0q_ymQWVoPUZZZYXLneMx_dIImU1-aRoxq8JiuuVqcDWNvHqCrqkJYrNrtLWHE24vwJLzfbig-bzRmWaX7d1kDCBBAWtVtYEMPM4bRqwdOScjDicaYtNdneMLBzghX5JKTprzuKJFHeyKir5JzupXzyUbyi982la2tDHJzh93GDWkh6gPfMBipaJH698yI31yc2ou2KUzHvY8e9w46NvPa9AtPdMFWGHXqz0U9MxgqDL6T64zy7Ta_jnYPJKe02QPgPC-6W2uy0g5XThE2zwtvq75DrhozoGr-bArKYZ-Kuz0ei_BZw_UnGVUKiF6DzJUWGXnGOIi_AgzU9BZyHTIWI8XEpBW5xHZenxy_MxZkzTdjlKb5Oi2S_ftpVxrEhMj8t-FTRnw0l5j1zovPEU_ZtsYHFBn4oeeGGwI2iC50NxeOqBxblEq3jR8LlTbF5lVQczMDmjRl8luQJ3DxhBbcxFp63AU58VC5K0MDlT4XoyRn8kjthGj6um7nIn2vIsE1Z8tKIHG1MbjcFCVkIeSox6itFI-cK--0ixNmQb22XFxCvZR9XPg5vImnEVTF-ToszyroDWgDfh5FMNkKMM4NICvzxBsB0GyS0kU2KPXS2LE3QmzeeqrCOReGcEGiWJxoMTr1wnLRd-YT2dnqKSL8Tqdm6hYBFLrB950QK7Vkbnjd5aHUEmQQ0nlN3uSonjFhJNhGC4Dcr2T7_82kBm154s7Ws7aDQIs6OLmyvDTQZj4ZVYBAsEtn3b-4MIFuQk-PQXzZtdFyRaMUXvYdSV6ovT-PNfybV23bRAyhKyyMrhZpeQvUSCJk8hmWyczpvW3rzylInHVWxUJdAdKywk7g==
+
+I’m loading the orchestration and Homonid skills, then checking the ticket reference and workspace.
+
+gAAAAABrHjrgPSKnaxuclSlKiTDsC22xJ_ZRqm8UE0HWT3NAIQFB2y2R65sRSK6MxdcKP05pg2cgqRyaIaLBe2Ajvn-spgq0cSchfLD84wlK-SR5Nhk-dnNaFaBwhnZ4Kq0ABiJAlVshuotyf2S132ww7_3xlrdylryBUzWDCMjopbWe71np1Zs8DTwKLCZ40inh15W8oIABrXm6fMJjU9mydnnP30korK-tyN5AHkO6W16dzGuFCs75lDWEMAM-LN5A3QWIzspKPoM6JtO8k3cTaAKZyZOBPhjoyNOERyzdnuwj-8wJ0JONHFJ4IZzNy5oJ6n1fIFmU_PPl99ZI23-6f1uy90rVBZdjV4qyWfz2OugF_h9jGHJd6-nPvdFzzrfyKG0ngUv2OR4-Smrc-SCypHQcX_HIbkFh5T3wWls4ktllNw3GQfq5-aowzBgpeCqxj8okEvwgURo-3XHH-3DFyPdJqgsH2A==
+
+I’m using the TDD skill to check that ticket details remain available without WebGL.
+
+Message Type: MESSAGE
+Task name: /root/ticket
+Sender: /root/web
+Payload:
+
+
+gAAAAABrHjrmmw4rkhPmHwQariSQAGyZBQedCsAVU5dPUB8XXGi9oir9mpCCjFcT3Zkl8FveXogezv5oICqlJa-xnCh4oQwAoZv7FXM38kBOSzyEZDnslknyIUbKpjWbilRQnwBOi4nTHACKdRgXimEMNAryuiPp5sKI1ypfQZWmbfhPt6wFYtgkvh_0w3Zg3373ObwrDwZvrgiiY8FZ3wEuKtCe7ugwBX0P-mSkJMEZXDkWd6BfOidhIp9TUGZLh5flZSKQMKES34Y6gAP5WAs5kkJSPwLMH9-87RmDI8nBa5AoFdnWcSUOX0SEQqJr4bk_T_rg0FKohd-9yNcUXXlxLmT21vaai86zWdbeDIfZwDr2_jF1eWGIUWoxdFIpGHyITwN_tLy61id8GZP2M_Dcw0xt8Tc8Ts_JOpw7SkgvgRW8izrPjQ2YsS1aXiowkYeZCZAqeaPNeRQdcxyDXXlBqLdmZQIPzhuvxu4TIHWxQ2jBgXMmVpY=
+
+gAAAAABrHjrw0XTRLlx8IOBXzlkvgPU7CvZumc5gVFO81yj4M1a8jc58WkYWCV8JifgQdqKn-p3fD_iy_tcFdwZ5NMsZn5ppbsPLYwKuTMSJSFRmoVljTQc4vxUcZ4BLrkj8XvMGhuzFsyw608TQV8n0PyKaLnW_Odxh5XtW-RTsLrm6W79rn8z_9nifRSDPskXixg6CPbdigUpMI0ggs6TH4oyFuMKp9XYtxaMDOjdgUJklwEwX9ejvOU73bGsoWH5Hf5OO1hAaQPm9EQC5hlqgstfWMXHVs3hEQ72u4-G_BeyOayPeOVQj2x_6lE6JmJIe573N_xQs_WR9pbUZgRWCK0GtzFjgG6YqRBTownTA0fhxNdHYDXTm84Z4TaacbA8EW-AVgppAgNfn80CPtGaCAIbXLapsSy2JfMy0ol4b5n02k6WhEMe4fzyXkTvUpuxPwORuwJAkgagB6YCFo4VC-bP9MSVpPOHaODqBVSjpyewWjg8-Xg4=
+
+Message Type: MESSAGE
+Task name: /root/ticket
+Sender: /root
+Payload:
+
+
+gAAAAABrHjsIvafgUqypHB2IT89v0wIDqGSa0gWGM5hFelIkkZjQTbNZiAY0D-3TmE39Ew49tnDVFDkVDpdOTKALeC0CDvVdCKrPQ2byFbNDE_TAOKhr5rLe-hwJvlTwII4Mfj0KZIK68W7sm5ztjcKN5zgbRZ-Uk2oBDj8AoF6AsJSCbe5R6Bxh0JT0FggTpyT5E_Xllr-Ne5Fesmuk1o40sgvR7vksMmLYYwzm3Jsn2ZMIzoIPCftbyyPDEEcQGqDCeESEyUh8p-jmc5Gax3ejT1CJA4Ri4lIvDSju_YXTVbRJXuV6--mchAdM_aG4WcK9YdobZWf8Ij3z-NlDw8ZTOI1h6dSZxYrgpG8fIn21tq_d0ej4mlA1VCAuqbm8wDNnFTXMB8ofgAh03zWgThW8_IMES0pbuolC7LLwk0VbUe3MAE6WtNYQHJjwzzGEdmWJ0u9o_o5y
+
+gAAAAABrHjtUtoH6AGE735svZXlbX3Be8zzqODEOnphWo4MVMHiTdq1mKlJEYgBq9fe2HlS6qXoCc5iAqY7gzoNrtj1bKcOly0D37xhVrYL9dHoPurdElTtlvXMHQp_l5L5fy5uRZx8EQHbtC0GgWAa1NtU3t_-aEsNWWfJe9oRQlF15HVP6k4ATZhqrYdK4WBbMOh4f3LFtO3WG_Y9rYmiYfkT1UPZmz6RjSEPNXftzDtr1eCL5OSmgdd7Qc_NyL4vGS3CC2itxbpq0dLBvujkdii-J-EdK-IjRCplsW_4AoHMzTlhDgTGXyKqzHC_B2CQJp6w1qJvi1ZL7Gi0U-JgzGefCwRwLioh3VTBGUYfjr1LFtCXdllVZTWQnmMrEZpsDaH10SaeQ
+
+Message Type: MESSAGE
+Task name: /root/ticket
+Sender: /root
+Payload:
+
+
+gAAAAABrHjtbyjasAiCI5YmPlas76X-JwXsQhUtssSt4GGAs0-bvxZ9S0TumnJ-1sIyD1BvXGVT--q-8QMviJHS789HSLiqmzle18thtHiSkO9AhiZ5ju0Dqo5CXM31-tpNnD5TeMquJOoQEPgwu4FApFlonVgSex7W6m881oYSJHmNr79PusdIgERvFI6en8heKeH8Y6sGaM8M9XH5y4rQdKdR3PGEK7ksKCKjwzqAtvVeykNHvnNeARcxjjwjW42xbcmmhiGZWxXgKRBSROZ5T3aPstjDnk3pEA3cag22knMKYm1erNxUKaLTKlmGa47QfnElaTxRpFGioG1Cl0A0arSLxDSjKdF9RRSC7pbYncFmy-lyey3V5qQaWygE0nTXzoUE0ZQDn_6xH3HnnN5SOcUMLeox-JCYPrfkdKR_ZsBCrMsN7x4UGljiVnm3NMuYe3CU8cG_34NnI7okJa4kR97zep2TTaBKURqgDJslt0gpz_ayV26Y=
+
+gAAAAABrHjtmrmJ6aLVTi87XIAvsPCAtDZYFCl_-j6ywqFTv_Lk8C6e6pHGlJ6YrVkD_UkkETR0pzQdG12aatJmidvtGEYuAirEZHbscrt4yP2qKXhKkQdLi350drejqTT4FklZOkrHP5WjLJsq1QO4NjlPrERG_qIvjm25_JJ0IgWChqqAIADpI0OWM1_hmvjlYsHrG0muWli77EKgak7LW45gjPbSn-MtybNpRJ2MyZ_J4-pZwGI9fDR25xrLXOgmdqKZJc_t_ajr0hu4ligk9gfb5tvOCiHP0I5Xx4-mP7ZAzIO2yb1DGg5e8khuzGqmKz0RfikfVRONS4d1dyZlbf_cHlUCyyxEAwQRI0mSsZVK4yekKF1KVxBIcfJsiGoSneM9G9owLIehic5g1Gq28WvB4T7zWymDJcld4dAxga82YlnKGORR0iJeE1QU5KNgcIfkgMtE9
+
+Message Type: MESSAGE
+Task name: /root/ticket
+Sender: /root/web
+Payload:
+
+
+gAAAAABrHjuBcnjKoqoAw4zMlJQ9mxLdPV8kltUoy4TcQkQ39XUEH13F7M1cjI6h1Z5OnFXqt-XKFOCmyRnjawn-LkCOCG_dlj0ygKdJLgYJB-55-zqd_7PNOds1vvM_3j86gGIEYKI5iR-TnKZmMHaLKG-96gDU3ApT51w2ZCuOQfgg-nvah4IjdsKN9t23gsEN6LjwzPRyJdncfQFPtwCCdP0-WXw1SScbwvCsZzOBYlH46XT52S0=
+
+gAAAAABrHjuMUjdapBx8COd9dt3d9j1aU3DH96ut_AW9E5KEYSbvWbcRz2uKbd1a2g0rjjeswzaYa3BOfnRn5Xl469R9FVV8t95vWah_PqHw8Ch9QsGXjBZHm3I6yLIp0bWwC-s-n1IfeRetUASDxVdHD-T0Ezk-nzm6GzxhKSZJk4795eWs_r60PHtyyCWIpNLAg61Mu0dbcvuvx0y-Jtr3PYs4P2OuzfGcicpcD0n1iANJenud-panuh23IQY3NEl-UtA2jVcciOXw0JGkvX_fcY6j7wfCBdBNNFGxg7Uxg2T65lyhK8NNpttdkarYTpbSsJJUubWCFnH35ddAhjSShKCQKg-wu9TWlCd70Hs9QyOXg8yi2r339tBVBXB4o6Idcm09HfK8AbQyCgatN-0Wu7dMNcBzkOd4UxU15O7Z5oRVm8i5fKI=
+
+Implemented the ticket in `64cf7ca` using original SVG artwork, CSS 3D and Motion springs. Web lint, typecheck and all three ticket tests passed. Verified drag, flip and reduced motion in isolated Chromium previews at 680×650 and 350×400. The barcode is decorative. The integrated checkout still needs browser verification.

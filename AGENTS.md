@@ -1,11 +1,11 @@
 # Incubyte Event Ticket Booking System
 
-This assessment covers an application where users find events, book tickets and cancel their own bookings. Admins manage events and add seats. The project is in planning, with no application code, package manifest, scripts or tests yet.
+This assessment covers an application where users find events, book tickets and cancel their own bookings. Admins manage events and add seats. The application is called Turnstile. The API, browser client and shared contracts live in a Bun workspace.
 
 ## Stack
 
 - Use a Bun workspace with `apps/api`, `apps/web` and `packages/contracts`.
-- Build the REST API in `apps/api` as a modular monolith with Node.js, TypeScript and Express. Use Supabase only to host PostgreSQL. The database access library remains undecided.
+- Build the REST API in `apps/api` as a modular monolith with Node.js, TypeScript and Express. Use Supabase only to host PostgreSQL. Use pg with parameterized SQL and versioned migrations.
 - Implement authentication in the API. Hash passwords with Argon2id and issue JSON Web Tokens (JWTs).
 - Create admin accounts only through the seed script. Public registration creates regular users.
 - Build a responsive React single-page application in `apps/web` with TypeScript, HTML5, CSS3 and Tailwind. Use React Router Framework Mode with Vite and disable server-side rendering.
@@ -14,12 +14,15 @@ This assessment covers an application where users find events, book tickets and 
 - The approved web libraries are shadcn/ui, React Router, TanStack Query and Motion.
 - Run unit and integration tests with Vitest. Test the API over HTTP with Supertest against a real, isolated PostgreSQL database. Test screens and components with React Testing Library. Run Playwright end-to-end tests against the running application.
 - Use Bun as the package manager. Use `bun install`, `bun add`, `bun run` and `bunx`. Translate `npx` examples to `bunx`.
-- Before scaffolding, finish `grill-with-docs` with the user and record the remaining decisions.
+- Use the agreed decisions in IMPLEMENTATION_PLAN.md. Record subsequent design changes through `grill-with-docs`.
 - Target continuous integration, deployment, accessibility checks and tests for concurrent booking requests.
 
 ## Commands
 
-Use Windows 11 PowerShell and Windows paths. No development, typecheck, lint or test commands exist yet. Add exact commands here when each application is scaffolded. Report unavailable checks explicitly.
+Use Windows 11 PowerShell and Windows paths. Run commands from the workspace root. See README.md for the three separate PostgreSQL connections.
+
+- Install with `bun install --frozen-lockfile`. Set up the database with `bun run migrate` and `bun run seed`. Start both apps with `bun run dev`.
+- Run `bun run typecheck`, `bun run lint`, `bun run test`, `bun run build` and `bun run e2e`. Browser tests use the built client.
 
 - Run typecheck and lint before reporting completion. Both must pass.
 - Run the relevant tests for every behavior change and the full suite for major changes.

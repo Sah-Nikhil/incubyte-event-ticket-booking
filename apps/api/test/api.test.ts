@@ -45,6 +45,20 @@ test('verification links rotate on resend and work only once', async () => {
   await api.get(verification()).expect(200, { ...body.user, emailVerified: true })
   await api.get(verification()).expect(400)
 })
+test('an email link expires after 24 hours without verifying the account', async () => {
+  const api = request(site.app)
+  const email = 'expired@example.com'
+  const { body } = await api.post('/api/auth/register').send({ ...credentials, email }).expect(201)
+  try {
+    site.setTime('2030-01-02T00:00:00Z')
+    await api.get('/api/auth/verify' + new URL(site.inbox.get(email)!).search).expect(400)
+    const current = await api.get('/api/auth/me').auth(body.token, { type: 'bearer' }).expect(200)
+    expect(current.body.emailVerified).toBe(false)
+  } finally {
+    site.setTime('2030-01-01T00:00:00Z')
+  }
+})
+
 const eventInput = {
   code: '  jaZz-1 ', name: 'Moon Jazz', category: 'Music', venue: 'Pune Hall',
   startsAt: '2030-02-15T19:00:00+05:30', pricePaise: 12000, capacity: 10,
@@ -163,6 +177,12 @@ test('adding seats raises both counts by the same positive integer', async () =>
   for (const count of [0, -1, 0.5]) await add(token, id, count).expect(400)
   const { body } = await add(token, id, 50).expect(200)
   expect(body).toMatchObject({ capacity: 60, seatsAvailable: 60 })
+})
+test('an addition beyond the capacity limit fails without changing inventory', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  await add(token, id, 2_147_483_647).expect(400)
+  expect(await availability(token, id)).toBe(10)
 })
 test('deletion hides the event and prevents later edits', async () => {
   const token = await manager()

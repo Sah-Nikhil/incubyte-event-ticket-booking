@@ -1,0 +1,2 @@
+prompts/*.json -text -whitespace
+prompts/*.txt -text -whitespace
