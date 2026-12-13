@@ -1,3 +1,4 @@
+import { Checkout } from './Bookings'
 import { useQuery } from '@tanstack/react-query'
 import { categories, type Event } from '@turnstile/contracts'
 import { useState } from 'react'
@@ -50,6 +51,7 @@ function Filters() {
 
 export function Events() {
   const [params, setParams] = useSearchParams()
+  const [selected, select] = useState<Event>()
   const now = useClock()
   const query = params.toString()
   const { data, isPending, error } = useQuery({
@@ -80,11 +82,12 @@ export function Events() {
               <div><strong className="text-xl">{money(event.pricePaise)}</strong>
                 <p className="text-sm">{event.seatsAvailable} seats available</p>
               </div>
-              <Button disabled={!!unavailable}>{unavailable || 'Book'}</Button>
+              <Button onClick={() => select(event)} disabled={!!unavailable}>{unavailable || 'Book'}</Button>
             </div>
           </div>
         </article>
       })}
     </div>
+    {selected && <Checkout event={selected} close={() => select(undefined)} />}
   </section>
 }
