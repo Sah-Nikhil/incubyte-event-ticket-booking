@@ -12,12 +12,13 @@ import { Poster } from './Poster'
 function Filters() {
   const [params, setParams] = useSearchParams()
   const [open, toggle] = useState([...params.keys()].some(key => !['name', 'category'].includes(key)))
-  function search(form: HTMLFormElement) {
+  function search(form: HTMLFormElement, category = params.get('category')) {
     const next = new URLSearchParams()
     new FormData(form).forEach((value, key) => {
       const input = String(value).trim()
       if (input) next.set(key, key.endsWith('Price') ? String(Math.round(Number(input) * 100)) : input)
     })
+    if (category) next.set('category', category)
     setParams(next)
   }
   return <form key={params.toString()} className="filters" onSubmit={e => { e.preventDefault(); search(e.currentTarget) }}>
@@ -38,13 +39,10 @@ function Filters() {
     <div className="categories">
       {['', ...categories].map(value => <button type="button" key={value}
         aria-pressed={(params.get('category') || '') === value}
-        onClick={() => {
-          const next = new URLSearchParams(params)
-          if (value) next.set('category', value)
-          else next.delete('category')
-          setParams(next)
+        onClick={e => {
+          const form = e.currentTarget.form
+          if (form?.reportValidity()) search(form, value)
         }}>{value || 'All events'}</button>)}
-      <input type="hidden" name="category" value={params.get('category') || ''} />
     </div>
   </form>
 }
