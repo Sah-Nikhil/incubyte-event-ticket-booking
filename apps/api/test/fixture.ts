@@ -21,6 +21,7 @@ export async function fixture() {
   let clock = new Date('2030-01-01T00:00:00Z')
   const inbox = new Map<string, string>()
   const options = {
+    db,
     requireVerification: false,
     secret: randomUUID(),
     origin: 'http://localhost:5173',
@@ -28,7 +29,7 @@ export async function fixture() {
     async sendVerification(email: string, link: string) { inbox.set(email, link) },
   }
   return {
-    app: createApp({ db, ...options }),
+    app: createApp(options),
     get db() { return db },
     inbox,
     options,
@@ -36,7 +37,8 @@ export async function fixture() {
     async restart() {
       await db.end()
       db = connect()
-      return createApp({ db, ...options })
+      options.db = db
+      return createApp(options)
     },
     close: () => db.end(),
   }

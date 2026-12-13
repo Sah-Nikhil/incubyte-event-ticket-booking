@@ -8,10 +8,14 @@ import { Problem } from './http.ts'
 
 const bookingFields = `id, tickets, total_paise::float8 AS "totalPaise", booked_at AS "bookedAt", status`
 
-export function bookings({ db, now }: Options) {
+export function bookings(options: Options) {
+  const { db, now } = options
   const router = Router()
 
   router.post('/events/:id/book', async (req, res) => {
+    if (options.requireVerification && !res.locals.user.emailVerified) {
+      throw new Problem(403, 'EMAIL_UNVERIFIED', 'Verify your email before booking.')
+    }
     const id = z.uuid().parse(req.params.id)
     const { tickets, expectedPricePaise } = bookSchema.parse(req.body)
     const result = await transaction(db, async client => {
