@@ -169,6 +169,20 @@ test('seed data includes twenty distinct future events and limited inventory', a
   expect(shows).toContainEqual(expect.objectContaining({ seatsAvailable: 0 }))
   expect(shows).toContainEqual(expect.objectContaining({ seatsAvailable: 3 }))
 })
+test('the seeded sold-out event is sold out by real bookings, even when seeded twice', async () => {
+  const token = await manager()
+  const day = new Date('2030-01-01T00:00:00Z')
+  await seedEvents(site.db, day)
+  await seedEvents(site.db, day)
+  const { body } = await list(token).expect(200)
+  const soldOut = body.find((e: {code: string}) => e.code === 'IND-103')
+  expect(soldOut).toMatchObject({ seatsAvailable: 0, capacity: 120 })
+  const { rows } = await site.db.query(
+    `SELECT coalesce(sum(tickets), 0)::int AS sold FROM bookings WHERE event_id = $1 AND status = 'confirmed'`,
+    [soldOut.id],
+  )
+  expect(rows[0].sold).toBe(120)
+})
 const edit = (token: string, id: string, input: object) =>
   request(site.app).put('/api/events/' + id).set('Authorization', token).send(input)
 const remove = (token: string, id: string) =>

@@ -138,6 +138,24 @@ it('publishes an event with an IST start and optional dynamic pricing', async ()
   })
 })
 
+it('shows a typed event code in its canonical uppercase form and submits it that way', async () => {
+  const user = userEvent.setup()
+  const fetch = visit('/admin', [admin, [], show, [show]])
+  await user.click(await screen.findByRole('button', {name: 'Create event'}))
+  const code = screen.getByLabelText<HTMLInputElement>('Event code')
+  await user.type(code, ' ind-101 ')
+  expect(code.value).toBe('IND-101')
+  await user.type(screen.getByLabelText('Event name'), show.name)
+  await user.type(screen.getByLabelText('Venue'), show.venue)
+  fireEvent.change(screen.getByLabelText('Date and time (IST)'), {target: {value: '2099-01-04T19:00'}})
+  await user.type(screen.getByLabelText('Base price (₹)'), '100')
+  await user.type(screen.getByLabelText('Capacity'), '5')
+  await user.click(screen.getByRole('button', {name: 'Publish event'}))
+  expect(await screen.findByText(show.name)).toBeTruthy()
+  const call = fetch.mock.calls[2] as unknown as [string, RequestInit]
+  expect(JSON.parse(String(call[1].body))).toMatchObject({code: 'IND-101'})
+})
+
 it.each([
   ['Edit', 'Save changes', 'PUT', '/api/events/e1'],
   ['Add seats', 'Confirm seats', 'POST', '/api/events/e1/add-seats'],

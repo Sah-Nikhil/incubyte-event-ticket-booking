@@ -42,7 +42,7 @@ The page references follow Incubyte's Event Ticket Booking System kata. Each che
 ## Submission, pages 3 and 4
 
 - [x] Explain the project in the README. Verify local setup and run instructions for both applications on a clean checkout. Include screenshots of the finished application in use.
-- [ ] Write the exact heading `My AI Usage` in the README. Identify each tool, describe specific uses and reflect on the impact on your workflow. Prepare to explain these decisions in the interview.
+- [x] Write the exact heading `My AI Usage` in the README. Identify each tool, describe specific uses and reflect on the impact on your workflow. Prepare to explain these decisions in the interview.
 - [ ] Include a test report with actual suite results. Check the history, AI trailers and complete conversation records.
 - [ ] Submit a public GitHub repository link or a Git bundle. For a bundle, commit all intended files, then run `git bundle create <your-full-name>.bundle --all` and `git bundle verify <your-full-name>.bundle` at the root with your name substituted. Confirm verification succeeds. The PDF supplies only an upload placeholder.
-- [ ] Optionally include a live deployment link for extra credit.
+- [x] Optionally include a live deployment link for extra credit.
