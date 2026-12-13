@@ -4,6 +4,7 @@
     "module": "NodeNext",
     "target": "ES2023",
     "allowImportingTsExtensions": true,
+    "allowJs": true,
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["node"]
