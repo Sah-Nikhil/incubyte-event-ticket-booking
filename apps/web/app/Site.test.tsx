@@ -145,3 +145,9 @@ it('routes landing visitors to account creation without exposing upcoming events
   expect(await screen.findByLabelText('Email')).toBeTruthy()
   expect(screen.getByRole('button', {name: 'Create account'})).toBeTruthy()
 })
+
+it('handles verification links without requiring an existing session', async () => {
+  const fetch = visit('/verify?token=hello', [guest(), me])
+  expect(await screen.findByText('Email verified')).toBeTruthy()
+  expect(fetch.mock.calls.at(-1)).toEqual(['/api/auth/verify?token=hello'])
+})
