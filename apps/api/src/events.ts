@@ -62,6 +62,13 @@ export function events({ db, now }: Options) {
     )
     res.json(rows)
   })
+  async function rejectedChange(id: string) {
+    const check = await db.query('SELECT FROM events WHERE id=$1 AND deleted_at IS NULL', [id])
+    if (!check.rowCount) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
+    throw new Problem(409, 'CONFIRMED_BOOKINGS', 'Events with confirmed bookings cannot be moved or deleted.')
+  }
+
+  // Only confirmed bookings reduce availability. Recheck this on the row being updated.
   router.put('/:id', async (req, res) => {
     const id = z.uuid().parse(req.params.id)
     const data = updateEventSchema.parse(req.body)
@@ -70,10 +77,12 @@ export function events({ db, now }: Options) {
       `UPDATE events SET code=coalesce($2,code), name=coalesce($3,name), venue=coalesce($4,venue),
        category=coalesce($5,category), starts_at=coalesce($6,starts_at), base_price_paise=coalesce($7,base_price_paise),
        description=coalesce($8,description), image_url=coalesce($9,image_url), dynamic_pricing=coalesce($10,dynamic_pricing)
-       WHERE id=$1 AND deleted_at IS NULL RETURNING ${eventFields}`,
+       WHERE id=$1 AND deleted_at IS NULL
+       AND (capacity=seats_available OR (coalesce($4,venue)=venue AND coalesce($6,starts_at)=starts_at))
+       RETURNING ${eventFields}`,
       [id,data.code,data.name,data.venue,data.category,data.startsAt,data.pricePaise,data.description,data.imageUrl,data.dynamicPricing],
     )
-    if (!rows[0]) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
+    if (!rows[0]) await rejectedChange(id)
     res.json(rows[0])
   })
   router.post('/:id/add-seats', async (req, res) => {
@@ -88,8 +97,8 @@ export function events({ db, now }: Options) {
   })
   router.delete('/:id', async (req, res) => {
     const id = z.uuid().parse(req.params.id)
-    const result = await db.query('UPDATE events SET deleted_at=$2 WHERE id=$1 AND deleted_at IS NULL', [id, now()])
-    if (!result.rowCount) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
+    const result = await db.query('UPDATE events SET deleted_at=$2 WHERE id=$1 AND deleted_at IS NULL AND capacity=seats_available', [id, now()])
+    if (!result.rowCount) await rejectedChange(id)
     res.sendStatus(204)
   })
   return router
