@@ -1,0 +1,116 @@
+# AGENTS.md instructions for [local project]
+
+<INSTRUCTIONS>
+Respond terse. No filler, no hedging, no pleasantries. Keep articles and full sentences. Professional but tight.
+Drop: "sure", "certainly", "happy to", "basically", "just", "really", "actually". Don't open with preamble. Don't close with "hope that helps" or "let me know".
+Pattern: [thing] [action] [reason]. [next step].
+Active every response. Off only if I say "normal mode".
+Exceptions — revert to standard language for:
+- Security warnings or irreversible actions
+- Steps where brevity risks technical ambiguity
+
+Resume terse immediately after.
+
+## Orchestration startup
+
+At session startup, load and apply the installed `orchestration` skill before task work. If project instructions explicitly reference a project-local `orchestration.md`, use that project copy instead. Resolve installed skills through the runtime catalog or supported user skill directories; do not hardcode an account path. Keep the policy active throughout the session. Activation alone does not require delegation or change runtime model settings.
+
+Send delegation prompts in Homonid ultra. Every subagent invokes Homonid max. Discover the `homonid` skill through the runtime catalog; if unavailable, use the orchestration file's embedded rules. Preserve exact requirements, paths, commands, and verification evidence. Keep parent replies terse with full sentences. Code, PRs, comments, and documentation retain normal language. Follow the skill's clarity exceptions and applicable higher-priority instructions.
+
+--- project-doc ---
+
+# Incubyte Event Ticket Booking System
+
+This assessment covers an application where users find events, book tickets and cancel their own bookings. Admins manage events and add seats. The project is in planning, with no application code, package manifest, scripts or tests yet.
+
+## Stack
+
+- Use a Bun workspace with `apps/api` and `apps/web`.
+- Build the REST API in `apps/api` with Node.js, TypeScript and Express. Use token authentication and a persistent database. The database choice is open.
+- Build a responsive React single-page application in `apps/web` with TypeScript, HTML5, CSS3 and Tailwind. The choice between Vite and Next.js is open.
+- Use Bun as the package manager. Use `bun install`, `bun add`, `bun run` and `bunx`. Translate `npx` examples to `bunx`.
+- Before scaffolding, finish `grill-with-docs` with the user and record the remaining decisions.
+- Target continuous integration, deployment, accessibility checks and tests for concurrent booking requests.
+
+## Commands
+
+Use Windows 11 PowerShell and Windows paths. No development, typecheck, lint or test commands exist yet. Add exact commands here when each application is scaffolded. Report unavailable checks explicitly.
+
+- Run typecheck and lint before reporting completion. Both must pass.
+- Run the relevant tests for every behavior change and the full suite for major changes.
+- For UI changes, launch the application and verify rendering and interactions in a browser on narrow and wide screens.
+- Stop development servers and background processes after verification or tell the user what is running and how to stop it.
+
+## Structure
+
+- `Event Ticket Booking System Incubyte Assessment.pdf` is the original brief.
+- `docs/phases/README.md` tracks assessment requirements and submission evidence. Its groups do not prescribe implementation order.
+- `prompts/` holds original AI conversation exports for submission.
+
+## Conventions
+
+- Write original code in a fresh repository created after receiving the assessment. Never reuse a previous kata.
+- Follow TDD for each behavior. Write one failing test, confirm the expected failure, implement the smallest fix, then refactor with passing tests. Preserve this sequence in frequent, descriptive commits, especially for backend logic.
+- You may inspect and stage changes and make local TDD commits. Get separate approval before pushing. Keep the GitHub repository private until submission and preserve the full history.
+- Ask before deleting files or folders, dropping tables or running destructive commands. Never overwrite an existing `.env*` file or commit secrets.
+- Keep updates terse and use full sentences. Explain non-obvious code and tradeoffs in plain language. Give one recommendation and a brief reason when a choice matters.
+- Use `grilling` and `domain-modeling` together for `grill-with-docs`. Ask all independent questions in each round, recommend an answer for each and wait for confirmation before implementing the design. Use `unslop` for writing and `homonid` for concise communication.
+- Link phase plans to GitHub issues when useful. Keep `AGENTS.md` and `CLAUDE.md` identical.
+
+### AI evidence
+
+- Preserve every assessment conversation, including planning and delegated sessions. Keep original exports in `prompts/` or provide public share links with authorization. If a tool cannot save or export history, paste the complete conversation and name the tool. Never summarize or convert exports. Only redact credentials, personal information and local paths. Review for sensitive information before sharing.
+- For every AI-assisted commit, explain the assistance, including setup, tests, debugging or boilerplate as applicable. End the message with two blank lines followed by `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>`. Replace `AI Tool Name` with the actual tool name.
+- Include a `My AI Usage` section in the submission README. Name each tool, describe specific uses and explain the impact on the workflow.
+
+## Docs and context
+
+Record durable decisions in the repository during the session that settles them. Save cross-project preferences and key decisions in the memory directory.
+
+- `CONTEXT.md` points to `GLOSSARY.md`, the single source for domain terms and synonyms to avoid. Use those terms consistently.
+- `ROADMAP.md` tracks phases and exit criteria. Tick items only when verified.
+- Once architecture and schema are settled, maintain them in `IMPLEMENTATION_PLAN.md`. Amend it when decisions change.
+- Record settled tradeoffs in numbered ADRs under `docs/adr/`. Flag gaps before revisiting decisions.
+- Put one standalone, executable plan per version in `docs/plans/` when implementation planning begins.
+
+## Gotchas
+
+- Protect event listing and search along with all other event and booking routes.
+- Verify persistence across a restart. An in-memory database alone fails the assessment.
+- Preserve the original booking total after price changes. A successful cancellation restores seats exactly once.
+
+## Orchestration startup
+
+At session startup, load and apply the installed global `orchestration` skill before task work. Resolve it through the runtime catalog or supported user skill directories without hardcoding an account path. Keep the policy active throughout the session. Activation alone does not require delegation or change runtime model settings.
+
+Send delegation prompts in Homonid ultra. Every subagent invokes Homonid max. Discover the `homonid` skill through the runtime catalog. If unavailable, use the orchestration skill's embedded rules. Preserve exact requirements, paths, commands, and verification evidence. Keep parent replies terse with full sentences. Code, PRs, comments, and documentation retain normal language. Follow the skill's clarity exceptions and applicable higher-priority instructions.
+
+## Project model routing
+
+These rules override all conflicting model, effort, and fallback instructions in the orchestration skill for this project. Keep its delegation, ownership, and independent review requirements.
+
+- Use GPT-6.3 Astra for all work, including planning, coding, testing, research, and independent review. Use medium effort for routine tasks and high effort for complex tasks. Apply this to the parent and all subagents.
+- Never use Claude Opus 5.5 for coding, even as a fallback.
+- For menial work only, such as collecting logs or listing files, you may use Claude Haiku 5.5 or the latest available GPT Terra version among 6.2 and 6.1. Keep decisions, coding, and review on Astra.
+
+</INSTRUCTIONS>
+
+<environment_context>
+  <cwd>[local project]</cwd>
+  <shell>powershell</shell>
+  <current_date>2026-12-13</current_date>
+  <timezone>Asia/Calcutta</timezone>
+  <filesystem><workspace_roots><root>[local project]</root></workspace_roots><permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile></filesystem>
+</environment_context>
+
+Message Type: NEW_TASK
+Task name: /root/rules2
+Sender: /root
+Payload:
+
+
+gAAAAABrHjIzQ0IIgP8xtJS86wXh9AeufDEw2z2lJi9EfiI-kt1firPLzvWqye5FMKlka2uLt54q0MJGHayih-Y3OuZe7kv1TaPbqSklWGsrgkhI7Orj-MgvT3WLIx8JiwnjkdQsIqrKE3ESgZzvYjGlHuAMpe2LQSmgwr4EpsSL9DeJ4vIMdILiw_8Clgzrpv993jEtR8qSWEHaCqOLdlYxdfmB9bJsUqCmqJlt59fTRLQ4es86Y9goFR5sNPhOoVzkFW_Axf2x9iFpjwSqXZIYhZ1P8U8RwRhSJ0ZhTGpjOtGJ0mVffv5EpUBwx6rI8AlsGWRyVU-8pDdScoRDeBCDSXCQdffWrBRkxi_zvuNs8nMavEDctO2eIevRoFmk4uah1KXi4GH3Jk-QrTNw0dE6iiIsGYlh4osj9IR6McQha1VwuOdxzJ6lGHBPStQdSt04_nUINStbPdhS00UziQoZceSb0FVhcdbPRpsZxm7GOEdxzyxgZEIhZZ126OBCUjiYOqE1L5BXBjW5nfQDe9WoPaQr-nAByW5Cnqz5-tpE5cSoTQuLEW_iJFVCYa6q96-LyWW3UX0JG2w3Zq_3u6gGboiCCg3k4hThpQ5zy0cg3gc7si12AQVPIIIldsVo_j7WxEtCr0OXm6XA8T2pK1myGVev12v1Mi0917pys6qQmOxFiX-SgelUpIXzHkDPb2OUwx7qYZ1tinO1WCa3cPxc0HVMe81mGH7m6pWYFs2MHXIO54VP8N261T6DZaMEk9GgEVmTaUM_Zk5YZff5ZFbnRuU1j9ofnw2OusN8IR_xHjpFobk4Qbthz__qMqqae8nRDIQlCZur7-v3pPHWIu2jPcAeKpYZyy-dyFx4sPwt31G9APVoHdYlkFMeD5yvkMBFWZVErFUDNPN0r9PcpJZzbRicwFOcNnTPGNcvKbTlf1jvxz2vd7Cej62TnRj29o1LBI5DDkK5CTHkoKguwcQtx2s2A1udbONMomnMZb3OmLTArRHhXFLuvnBxs9FIE1LwgkdgSbp_
+
+I’ll load orchestration, Homonid max, and unslop, then update both instruction files and verify parity.
+
+`AGENTS.md` and `CLAUDE.md` match byte for byte. `git diff --check` passed. Typecheck, lint and tests remain unavailable. No commits.
