@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import Site from './Site'
@@ -111,7 +111,7 @@ it('publishes an event with an IST start and optional dynamic pricing', async ()
   await user.click(await screen.findByRole('button', {name: 'Create event'}))
   await user.type(screen.getByLabelText('Event name'), show.name)
   await user.type(screen.getByLabelText('Venue'), show.venue)
-  await user.type(screen.getByLabelText('Date and time (IST)'), '2099-01-04T19:00')
+  fireEvent.change(screen.getByLabelText('Date and time (IST)'), {target: {value: '2099-01-04T19:00'}})
   await user.type(screen.getByLabelText('Base price (₹)'), '325.50')
   await user.type(screen.getByLabelText('Capacity'), '20')
   await user.click(screen.getByLabelText('Dynamic pricing'))

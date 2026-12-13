@@ -1,3 +1,4 @@
+import { Admin } from './Admin'
 import { Bookings } from './Bookings'
 import { Events } from './Events'
 import { Auth } from './Auth'
@@ -26,6 +27,7 @@ export default function Site() {
         {user ? <>
           <Link to="/events">Events</Link>
           <Link to="/bookings">My Bookings</Link>
+          {user.role === 'admin' && <Link to="/admin">Manage events</Link>}
           <Button variant="outline" size="sm" disabled={logout.isPending} onClick={() => logout.mutate()}>Log out</Button>
         </> : <>
           <Button variant="ghost" asChild><Link to="/login">Log in</Link></Button>
@@ -40,6 +42,7 @@ export default function Site() {
         <Route path="/login" element={user ? <Navigate to="/events" replace /> : <Auth />} />
         <Route path="/register" element={user ? <Navigate to="/events" replace /> : <Auth register />} />
         {user && <Route path="/bookings" element={<Bookings />} />}
+        {user?.role === 'admin' && <Route path="/admin" element={<Admin />} />}
         {user && <Route path="/events" element={<Events />} />}
         <Route path="*" element={<Navigate replace to={user ? '/' : '/login'} />} />
       </Routes>
