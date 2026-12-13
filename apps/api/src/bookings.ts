@@ -1,0 +1,52 @@
+import { Router } from 'express'
+import { z } from 'zod'
+import { bookSchema, type Event } from '@turnstile/contracts'
+import type { Options } from './app.ts'
+import { transaction } from './db.ts'
+import { eventFields } from './events.ts'
+import { Problem } from './http.ts'
+
+const bookingFields = `id, tickets, total_paise::float8 AS "totalPaise", booked_at AS "bookedAt", status`
+
+export function bookings({ db, now }: Options) {
+  const router = Router()
+
+  router.post('/events/:id/book', async (req, res) => {
+    const id = z.uuid().parse(req.params.id)
+    const { tickets } = bookSchema.parse(req.body)
+    const result = await transaction(db, async client => {
+      const { rows } = await client.query<Event>(
+        `SELECT ${eventFields} FROM events WHERE id=$1 AND deleted_at IS NULL FOR UPDATE`, [id],
+      )
+      const event = rows[0]
+      if (!event) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
+      if (tickets > event.seatsAvailable) {
+        throw new Problem(409, 'INSUFFICIENT_SEATS', 'There are not enough seats available.')
+      }
+      if (!Number.isSafeInteger(event.pricePaise * tickets)) {
+        throw new Problem(400, 'TOTAL_TOO_LARGE', 'Reduce the ticket quantity.')
+      }
+      const inserted = await client.query(
+        `INSERT INTO bookings(user_id,event_id,tickets,unit_price_paise,booked_at)
+         VALUES ($1,$2,$3,$4,$5) RETURNING ${bookingFields}`,
+        [res.locals.user.id, id, tickets, event.pricePaise, now()],
+      )
+      const updated = await client.query(
+        `UPDATE events SET seats_available=seats_available-$2 WHERE id=$1 RETURNING ${eventFields}`, [id, tickets],
+      )
+      return { ...inserted.rows[0], event: updated.rows[0] }
+    })
+    res.status(201).json(result)
+  })
+
+  router.get('/bookings/me', async (_req, res) => {
+    const { rows } = await db.query(
+      `SELECT b.*, row_to_json(e) AS event FROM
+       (SELECT ${bookingFields}, event_id AS ref FROM bookings WHERE user_id=$1) b
+       JOIN (SELECT ${eventFields} FROM events) e ON b.ref=e.id
+       ORDER BY b."bookedAt" DESC, b.id`, [res.locals.user.id],
+    )
+    res.json(rows.map(({ ref: _ref, ...booking }) => booking))
+  })
+  return router
+}

@@ -1,3 +1,4 @@
+import { bookings } from './bookings.ts'
 import { events } from './events.ts'
 import { auth, authorize } from './auth.ts'
 import { errors, Problem } from './http.ts'
@@ -35,6 +36,7 @@ export function createApp(options: Options) {
     next()
   })
   app.use('/api/events', events(options))
+  app.use('/api', bookings(options))
   app.use(errors)
   return app
 }

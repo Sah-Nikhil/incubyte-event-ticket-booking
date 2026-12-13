@@ -28,7 +28,7 @@ export async function fixture() {
   }
   return {
     app: createApp({ db, ...options }),
-    db,
+    get db() { return db },
     inbox,
     setTime(iso: string) { clock = new Date(iso) },
     async restart() {
