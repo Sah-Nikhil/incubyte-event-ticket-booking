@@ -29,3 +29,19 @@ it('keeps events private and offers registration to guests', async () => {
   expect(await screen.findByRole('link', { name: /create account/i })).toBeTruthy()
   expect(fetch.mock.calls).toEqual([['/api/auth/me']])
 })
+
+import userEvent from '@testing-library/user-event'
+
+const me = { name: 'Anu', email: 'anu@example.org', role: 'user', emailVerified: true }
+
+it.each(['register', 'login'])('submits %s credentials and opens discovery', async mode => {
+  const user = userEvent.setup()
+  const fetch = visit('/' + mode, [guest(), { user: me }, []])
+  await user.type(await screen.findByLabelText('Email'), me.email)
+  await user.type(screen.getByLabelText('Password'), 'passphrase')
+  await user.click(screen.getByRole('button', { name: mode === 'register' ? 'Create account' : 'Log in' }))
+  expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeTruthy()
+  expect(fetch.mock.calls[1]).toEqual(['/api/auth/' + mode, expect.objectContaining({
+    body: JSON.stringify({ email: me.email, password: 'passphrase' }),
+  })])
+})
