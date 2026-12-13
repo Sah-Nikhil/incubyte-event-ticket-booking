@@ -48,5 +48,27 @@ export function bookings({ db, now }: Options) {
     )
     res.json(rows.map(({ ref: _ref, ...booking }) => booking))
   })
+  router.post('/bookings/:id/cancel', async (req, res) => {
+    const id = z.uuid().parse(req.params.id)
+    const result = await transaction(db, async client => {
+      const { rows } = await client.query(
+        `SELECT b.user_id,b.status,b.tickets,e.id AS event_id,e.starts_at
+         FROM bookings b JOIN events e ON e.id=b.event_id WHERE b.id=$1 FOR UPDATE`, [id],
+      )
+      const booking = rows[0]
+      if (!booking) throw new Problem(404, 'BOOKING_NOT_FOUND', 'Booking not found.')
+      if (booking.user_id !== res.locals.user.id) throw new Problem(403, 'NOT_OWNER', 'Only the owner can cancel.')
+      if (booking.status !== 'confirmed') throw new Problem(409, 'ALREADY_CANCELLED', 'Booking already cancelled.')
+      const updated = await client.query(
+        `UPDATE bookings SET status='cancelled' WHERE id=$1 RETURNING ${bookingFields}`, [id],
+      )
+      const event = await client.query(
+        `UPDATE events SET seats_available=seats_available+$2 WHERE id=$1 RETURNING ${eventFields}`,
+        [booking.event_id, booking.tickets],
+      )
+      return { ...updated.rows[0], event: event.rows[0] }
+    })
+    res.json(result)
+  })
   return router
 }
