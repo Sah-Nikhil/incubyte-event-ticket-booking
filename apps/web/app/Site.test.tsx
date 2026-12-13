@@ -70,6 +70,14 @@ it('combines discovery filters with prices in paise and distinguishes full and c
   expect(screen.queryByText('Manage events')).toBeNull()
 })
 
+it('applies the current search draft when selecting a category', async () => {
+  const user = userEvent.setup()
+  const fetch = visit('/events', [me, [show], [show]])
+  await user.type(await screen.findByLabelText('Event name'), 'Sup')
+  await user.click(screen.getByRole('button', { name: 'Music' }))
+  expect(fetch.mock.calls.at(-1)).toEqual(['/api/events/search?name=Sup&category=Music'])
+})
+
 const booking = {
   id: 'b1', tickets: 2, status: 'confirmed', totalPaise: 65100, event: show, bookedAt: '2026-12-31T12:00:00Z',
 }
