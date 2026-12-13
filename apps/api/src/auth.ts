@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { parse } from 'cookie'
 import { Problem } from './http.ts'
 import { Router, type RequestHandler, type Response } from 'express'
@@ -44,6 +44,32 @@ export function auth(options: Options) {
     res.json({ user, token })
   }
 
+  const digest = (value: string) => createHash('sha256').update(value).digest('hex')
+
+  async function sendLink(user: User) {
+    const token = randomBytes(32).toString('hex')
+    const result = await db.query(
+      'UPDATE accounts SET verification_hash=$1, verification_expires=$2 WHERE id=$3 AND NOT email_verified',
+      [digest(token), new Date(options.now().getTime() + 86400_000), user.id],
+    )
+    if (!result.rowCount) return
+    try {
+      await options.sendVerification(user.email, origin + '/verify?token=' + token)
+    } catch {
+      throw new Problem(503, 'EMAIL_FAILED', 'Your account exists. Sign in and resend the verification email.')
+    }
+  }
+
+  router.get('/verify', async (req, res) => {
+    const token = typeof req.query.token === 'string' ? req.query.token : ''
+    const { rows } = await db.query<User>(
+      `UPDATE accounts SET email_verified=true, verification_hash=NULL, verification_expires=NULL
+       WHERE verification_hash=$1 AND verification_expires>$2 RETURNING ${fields}`, [digest(token), options.now()],
+    )
+    if (!rows[0]) throw new Problem(400, 'INVALID_LINK', 'This link is invalid or has expired.')
+    res.json(rows[0])
+  })
+
   router.post('/register', async (req, res) => {
     const { name, email, password } = registerSchema.parse(req.body)
     const hash = await argon2.hash(password, { type: argon2.argon2id })
@@ -51,6 +77,7 @@ export function auth(options: Options) {
       `INSERT INTO accounts (email, name, password_hash) VALUES ($1,$2,$3) RETURNING ${fields}`,
       [email, name ?? email.split('@')[0], hash],
     )
+    await sendLink(result.rows[0])
     session(res.status(201), result.rows[0])
   })
 
@@ -67,6 +94,10 @@ export function auth(options: Options) {
   })
 
   router.use(authorize(options))
+  router.post('/resend', async (_req, res) => {
+    await sendLink(res.locals.user)
+    res.sendStatus(204)
+  })
   router.get('/me', (_req, res) => { res.json(res.locals.user) })
   router.post('/logout', async (_req, res) => {
     const { jti, exp } = res.locals.session

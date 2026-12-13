@@ -7,6 +7,7 @@ export interface Options {
   db: Pool
   secret: string
   origin: string
+  requireVerification?: boolean
   now: () => Date
   sendVerification: (email: string, link: string) => Promise<void>
 }
