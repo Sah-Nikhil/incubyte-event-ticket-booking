@@ -9,14 +9,22 @@ Use the [assessment checklist](docs/phases/README.md) to verify each requirement
 - [x] Confirm the submission route, repository visibility, AI history workflow and commit permissions.
 - [ ] Agree on the stack, event lifecycle, booking rules, authorization and user journeys. Record decisions before writing application code.
 
+## How we deliver each phase
+
+Use a short-lived branch per phase and preserve the individual commits when merging. Build one observable behavior at a time. Agree on the public interface before the first test. Verify the failure, implement the smallest passing change, then review and refactor while tests pass.
+
+Independent work can run in parallel once the interfaces are agreed. Give each contributor separate files and one person responsibility for integration. Run the combined checks after integration.
+
 ## [Phase 1](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/issues/1) Prove the development workflow
 
+- [ ] Confirm the [test interfaces](docs/phases/01-testing.md) and configure isolated [PostgreSQL](docs/adr/0002-postgresql.md) for integration tests.
 - [ ] Verify the setup on a clean checkout. Document the actual commands for development, tests, type checking and linting.
 - [ ] Demonstrate a failing test, a passing implementation and a refactor in Git history. Verify the AI attribution and session export.
 
 ## [Phase 2](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/issues/2) Register and sign in
 
 - [ ] Register and log in through the UI. Verify persistence after restart and token checks on protected routes.
+- [ ] Seed an admin through a separate command. Verify public registration cannot grant admin privileges.
 
 ## [Phase 3](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/issues/3) Publish and find events
 
@@ -30,6 +38,7 @@ Use the [assessment checklist](docs/phases/README.md) to verify each requirement
 
 ## [Phase 5](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/issues/5) Verify and submit
 
+- [ ] Check account access and hosting limits. Target Vercel for the web app and Supabase for PostgreSQL. Confirm the Express host before configuring deployment.
 - [ ] Check the responsive UI and capture screenshots. Run all checks and save the test report.
 - [ ] Verify the README, AI disclosures, original conversation records and commit history against the checklist.
 - [ ] Verify the chosen delivery format. Publish and smoke-test the live application. The brief makes deployment optional, so prioritize the submission deadline.

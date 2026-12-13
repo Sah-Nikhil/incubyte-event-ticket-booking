@@ -5,8 +5,11 @@ This assessment covers an application where users find events, book tickets and 
 ## Stack
 
 - Use a Bun workspace with `apps/api` and `apps/web`.
-- Build the REST API in `apps/api` with Node.js, TypeScript and Express. Use token authentication and a persistent database. The database choice is open.
+- Build the REST API in `apps/api` with Node.js, TypeScript and Express. Use Supabase only to host the PostgreSQL database. Token authentication is required. The authentication strategy remains open.
+- Create admin accounts only through the seed script. Public registration creates regular users.
 - Build a responsive React single-page application in `apps/web` with TypeScript, HTML5, CSS3 and Tailwind. The choice between Vite and Next.js is open.
+- The approved web libraries are shadcn/ui, React Router, TanStack Query and Motion.
+- Use Vitest to run unit and integration tests, Supertest for HTTP requests, React Testing Library for component tests and Playwright for end-to-end tests.
 - Use Bun as the package manager. Use `bun install`, `bun add`, `bun run` and `bunx`. Translate `npx` examples to `bunx`.
 - Before scaffolding, finish `grill-with-docs` with the user and record the remaining decisions.
 - Target continuous integration, deployment, accessibility checks and tests for concurrent booking requests.
@@ -29,7 +32,10 @@ Use Windows 11 PowerShell and Windows paths. No development, typecheck, lint or 
 ## Conventions
 
 - Write original code in a fresh repository created after receiving the assessment. Never reuse a previous kata.
-- Follow TDD for each behavior. Write one failing test, confirm the expected failure, implement the smallest fix, then refactor with passing tests. Preserve this sequence in frequent, descriptive commits, especially for backend logic.
+- Use the installed `tdd` skill for each behavior. Confirm the behavior and the public interface with the user before writing tests. Test through that interface.
+- Write one failing test and confirm it fails for the expected reason. Make the smallest change that passes it. Review the change and refactor while the tests stay green. Repeat for the next behavior.
+- Use short-lived branches for each phase. Preserve the TDD sequence in frequent, descriptive commits, especially for backend logic. Merge without squashing.
+- Work on independent slices in parallel. Agree on shared interfaces first, assign each file to one owner and designate one person or agent to integrate the changes.
 - You may inspect and stage changes and make local TDD commits. Get separate approval before pushing. Keep the GitHub repository private until submission and preserve the full history.
 - Ask before deleting files or folders, dropping tables or running destructive commands. Never overwrite an existing `.env*` file or commit secrets.
 - Keep updates terse and use full sentences. Explain non-obvious code and tradeoffs in plain language. Give one recommendation and a brief reason when a choice matters.

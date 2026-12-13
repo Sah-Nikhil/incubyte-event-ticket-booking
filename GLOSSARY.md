@@ -4,6 +4,9 @@ Users book tickets for upcoming events. Each booking belongs to the user who mad
 
 ## Language
 
+**Admin**:
+A user who can create, edit and delete **events** and add seats. Only the owner of a **booking** can cancel it, even when an admin manages the event.
+
 **Event**:
 A scheduled activity at a venue with a ticket price and a number of **seats available**.
 
