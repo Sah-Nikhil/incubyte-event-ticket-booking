@@ -1,4 +1,4 @@
-import { provision } from '../src/provision.ts'
+import { provision, seedEvents } from '../src/provision.ts'
 import request from 'supertest'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { fixture } from './fixture.ts'
@@ -130,4 +130,15 @@ test('generated event codes use readable Turnstile identifiers', async () => {
   const id = await publish(token)
   const { body } = await list(token).expect(200)
   expect(body.find((e: {id: string}) => e.id === id).code).toMatch(/^TRN-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/)
+})
+test('seed data includes twenty distinct future events and limited inventory', async () => {
+  const token = await manager()
+  const day = new Date('2030-01-01T00:00:00Z')
+  await seedEvents(site.db, day)
+  await seedEvents(site.db, day)
+  const { body } = await list(token).expect(200)
+  const shows = body.filter((e: {code: string}) => e.code.startsWith('IND-'))
+  expect(shows).toHaveLength(20)
+  expect(shows).toContainEqual(expect.objectContaining({ seatsAvailable: 0 }))
+  expect(shows).toContainEqual(expect.objectContaining({ seatsAvailable: 3 }))
 })

@@ -12,3 +12,4 @@ export async function provision(db: Pool, address: string, password: string) {
   const { rows } = await db.query('SELECT role FROM accounts WHERE email=$1', [email])
   if (rows[0].role !== 'admin') throw new Error('Admin email belongs to a regular user')
 }
+export async function seedEvents(_db: Pool, _now: Date) {}
