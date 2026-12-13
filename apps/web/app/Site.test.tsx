@@ -151,3 +151,11 @@ it('handles verification links without requiring an existing session', async () 
   expect(await screen.findByText('Email verified')).toBeTruthy()
   expect(fetch.mock.calls.at(-1)).toEqual(['/api/auth/verify?token=hello'])
 })
+
+it('lets an unverified user resend a verification link', async () => {
+  const user = userEvent.setup()
+  const fetch = visit('/events', [{...me, emailVerified:false}, [], new Response(null, {status:204})])
+  await user.click(await screen.findByRole('button', { name: 'Resend verification email' }))
+  expect(await screen.findByText(/New link sent/)).toBeTruthy()
+  expect(fetch.mock.calls[2]).toEqual(['/api/auth/resend', expect.objectContaining({method:'POST'})])
+})
