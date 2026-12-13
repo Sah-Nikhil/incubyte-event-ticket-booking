@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto'
 import { z } from 'zod'
 import { categories } from '@turnstile/contracts'
 import { Router } from 'express'
-import { updateEventSchema, createEventSchema, type Event } from '@turnstile/contracts'
+import { addSeatsSchema, updateEventSchema, createEventSchema, type Event } from '@turnstile/contracts'
 import type { Options } from './app.ts'
 import { Problem } from './http.ts'
 
@@ -72,6 +72,16 @@ export function events({ db, now }: Options) {
        description=coalesce($8,description), image_url=coalesce($9,image_url), dynamic_pricing=coalesce($10,dynamic_pricing)
        WHERE id=$1 RETURNING ${eventFields}`,
       [id,data.code,data.name,data.venue,data.category,data.startsAt,data.pricePaise,data.description,data.imageUrl,data.dynamicPricing],
+    )
+    if (!rows[0]) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
+    res.json(rows[0])
+  })
+  router.post('/:id/add-seats', async (req, res) => {
+    const id = z.uuid().parse(req.params.id)
+    const { seats } = addSeatsSchema.parse(req.body)
+    const { rows } = await db.query(
+      `UPDATE events SET capacity=capacity+$2, seats_available=seats_available+$2
+       WHERE id=$1 RETURNING ${eventFields}`, [id, seats],
     )
     if (!rows[0]) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
     res.json(rows[0])
