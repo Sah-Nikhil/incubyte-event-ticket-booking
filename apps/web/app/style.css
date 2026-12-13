@@ -42,7 +42,11 @@ body:has(.landing,.auth) { background:var(--color-lilac); }
 .pitch a svg { margin-left:16px; width:24px; height:24px; color:var(--color-lime); }
 .display { position:absolute; inset:-96px -6% 0 45%; }
 .orbits { position:absolute; width:100%; height:90%; top:8%; }
-.tape { display:flex; background:var(--color-ink); color:#fff; gap:32px; height:80px; align-items:center; justify-content:center; }
+.tape { display:flex; background:var(--color-ink); color:#fff; height:80px; align-items:center; overflow:hidden; }
+/* The trailing padding equals the gap, so each copy is exactly half the track and -50% loops without a jump. */
+.tape-track { display:flex; gap:32px; padding-right:32px; width:max-content; animation:tape 40s linear infinite; }
+.tape:hover .tape-track { animation-play-state:paused; }
+@keyframes tape { to { transform:translateX(-50%); } }
 .tape span { display:flex; align-items:center; gap:32px; font:600 1.8rem var(--font-display); letter-spacing:-.04em; white-space:nowrap; }
 .tape svg { color:var(--color-lime); }
 @media (max-width:760px) {
@@ -71,6 +75,7 @@ body:has(.landing,.auth) { background:var(--color-lilac); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration:0s !important; animation-duration:0s !important; }
+  .tape-track { animation:none; }
 }
 
 .auth {

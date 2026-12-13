@@ -28,7 +28,10 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
       </div>
     </div>
     <div className="tape" aria-hidden="true">
-      {categories.map(c => <span key={c}><Asterisk size={38} />{c}</span>)}
+      {/* Two identical copies: the track slides left by exactly one copy, then repeats seamlessly. */}
+      <div className="tape-track">
+        {[0, 1].map(copy => categories.map(c => <span key={copy + c}><Asterisk size={38} />{c}</span>))}
+      </div>
     </div>
   </section>
 }
