@@ -51,7 +51,7 @@ Use Windows 11 PowerShell and Windows paths. Run commands from the workspace roo
 ### AI evidence
 
 - Preserve every assessment conversation, including planning and delegated sessions. Keep original exports in `prompts/` or provide public share links with authorization. If a tool cannot save or export history, paste the complete conversation and name the tool. Never summarize or convert exports. Only redact credentials, personal information and local paths. Review for sensitive information before sharing.
-- For every AI-assisted commit, explain the assistance, including setup, tests, debugging or boilerplate as applicable. End the message with two blank lines followed by `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>`. Replace `AI Tool Name` with the actual tool name.
+- For every AI-assisted commit, explain the assistance, including setup, tests, debugging or boilerplate as applicable. End the message with two blank lines followed by a `Co-authored-by:` line that names the tool and uses its GitHub app address: `Codex <199175422+chatgpt-codex-connector[bot]@users.noreply.github.com>` or `Claude Code <209825114+claude[bot]@users.noreply.github.com>`. Never use the brief's `AI@users.noreply.github.com`, which links to an unrelated person's account. See `docs/adr/0004-coauthor-trailers.md`.
 - Include a `My AI Usage` section in the submission README. Name each tool, describe specific uses and explain the impact on the workflow.
 
 ## Docs and context
