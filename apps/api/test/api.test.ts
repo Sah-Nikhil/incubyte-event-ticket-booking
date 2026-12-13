@@ -164,6 +164,12 @@ test('adding seats raises both counts by the same positive integer', async () =>
   const { body } = await add(token, id, 50).expect(200)
   expect(body).toMatchObject({ capacity: 60, seatsAvailable: 60 })
 })
+test('an addition beyond the capacity limit fails without changing inventory', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  await add(token, id, 2_147_483_647).expect(400)
+  expect(await availability(token, id)).toBe(10)
+})
 test('deletion hides the event and prevents later edits', async () => {
   const token = await manager()
   const id = await publish(token)
