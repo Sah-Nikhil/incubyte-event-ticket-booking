@@ -1,3 +1,4 @@
+import { useState } from 'react'
 type TicketProps = {
   name?: string
   venue?: string
@@ -14,5 +15,9 @@ export default function Ticket({
   }).format(new Date(startsAt)) + ' IST'
   const quantity = tickets === 1 ? '1 ticket' : `${tickets} tickets`
   const details = [name, venue, date, quantity, code].filter(Boolean).join(', ')
-  return <button type="button" aria-label={`Flip ticket, ${details}`}>{details}</button>
+  const [flipped, setFlipped] = useState(false)
+  return <button type="button" aria-label={`Flip ticket, ${details}`}
+    aria-pressed={flipped} onClick={() => setFlipped(value => !value)}>
+    {flipped ? code : details}
+  </button>
 }
