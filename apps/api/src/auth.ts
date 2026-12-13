@@ -36,12 +36,13 @@ export function authorize({ db, secret }: Options): RequestHandler {
 export function auth(options: Options) {
   const { db, secret, origin } = options
   const router = Router()
+  const profile = (user: User) => options.emailDisabled ? { ...user, verificationAvailable: false } : user
   const cookie = { httpOnly: true, secure: origin.startsWith('https:'), sameSite: 'lax' as const, path: '/api' }
 
   function session(res: Response, user: User) {
     const token = jwt.sign({}, secret, { jwtid: randomUUID(), subject: user.id, expiresIn: '8h' })
     res.cookie('session', token, { ...cookie, maxAge: 8 * 3600_000 })
-    res.json({ user, token })
+    res.json({ user: profile(user), token })
   }
 
   const digest = (value: string) => createHash('sha256').update(value).digest('hex')
@@ -72,6 +73,7 @@ export function auth(options: Options) {
   }
 
   router.get('/verify', async (req, res) => {
+    if (options.emailDisabled) throw new Problem(409, 'EMAIL_DISABLED', 'Email verification is off in this demo.')
     const token = typeof req.query.token === 'string' ? req.query.token : ''
     const { rows } = await db.query<User>(
       `UPDATE accounts SET email_verified=true, verification_hash=NULL, verification_expires=NULL
@@ -88,7 +90,7 @@ export function auth(options: Options) {
       `INSERT INTO accounts (email, name, password_hash) VALUES ($1,$2,$3) RETURNING ${fields}`,
       [email, name ?? email.split('@')[0], hash],
     )
-    await sendLink(result.rows[0])
+    if (!options.emailDisabled) await sendLink(result.rows[0])
     session(res.status(201), result.rows[0])
   })
 
@@ -109,11 +111,12 @@ export function auth(options: Options) {
 
   router.use(authorize(options))
   router.post('/resend', async (_req, res) => {
+    if (options.emailDisabled) throw new Problem(409, 'EMAIL_DISABLED', 'Email verification is off in this demo.')
     await throttle('resend:' + res.locals.user.id, 1)
     await sendLink(res.locals.user)
     res.sendStatus(204)
   })
-  router.get('/me', (_req, res) => { res.json(res.locals.user) })
+  router.get('/me', (_req, res) => { res.json(profile(res.locals.user)) })
   router.post('/logout', async (_req, res) => {
     const { jti, exp } = res.locals.session
     await db.query('INSERT INTO revoked_sessions VALUES ($1,to_timestamp($2)) ON CONFLICT DO NOTHING', [jti, exp])
