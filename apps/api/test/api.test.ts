@@ -1,3 +1,4 @@
+import { provision } from '../src/provision.ts'
 import request from 'supertest'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { fixture } from './fixture.ts'
@@ -70,4 +71,20 @@ test('protected routes reject anonymous and invalid sessions and restrict event 
   }
   for (const route of routes.slice(5)) await route().set('Authorization', token).expect(403)
   await api.post('/api/auth/register').send({ ...credentials, role: 'admin' }).expect(400)
+})
+const admin = { ...credentials, email: 'admin@example.com' }
+async function manager() {
+  await provision(site.db, admin.email, admin.password)
+  const { body } = await request(site.app).post('/api/auth/login').send(admin).expect(200)
+  expect(body.user).toMatchObject({ role: 'admin', emailVerified: true })
+  return 'Bearer ' + body.token
+}
+test('provisioning an admin is repeatable and never promotes registered users', async () => {
+  await manager()
+  await manager()
+  const account = { ...credentials, email: 'claimed@example.com' }
+  await request(site.app).post('/api/auth/register').send(account).expect(201)
+  await expect(provision(site.db, account.email, account.password)).rejects.toThrow()
+  const { body } = await request(site.app).post('/api/auth/login').send(account).expect(200)
+  expect(body.user.role).toBe('user')
 })
