@@ -21,3 +21,17 @@ test('keyboard users can flip the ticket and return to the front', async () => {
   await user.keyboard(' ')
   expect(ticket.getAttribute('aria-pressed')).toBe('false')
 })
+
+test('releasing a dragged ticket keeps the same face visible', async () => {
+  const user = userEvent.setup()
+  render(<Ticket />)
+  const ticket = screen.getByRole('button', { name: /flip ticket/i })
+  await user.pointer([
+    { target: ticket, keys: '[MouseLeft>]', coords: { x: 25, y: 20 } },
+    { target: ticket, coords: { x: 100, y: 70 } },
+    { keys: '[/MouseLeft]' },
+  ])
+  expect(ticket.getAttribute('aria-pressed')).toBe('false')
+  await user.click(ticket)
+  expect(ticket.getAttribute('aria-pressed')).toBe('true')
+})
