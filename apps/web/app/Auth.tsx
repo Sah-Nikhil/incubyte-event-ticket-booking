@@ -61,3 +61,14 @@ export function Verify() {
     </div>
   </section>
 }
+
+export function VerificationNotice() {
+  const resend = useMutation({mutationFn: () => request('/auth/resend', {})})
+  return <aside className="wrap notice flex flex-wrap items-center justify-between gap-3">
+    <p role="status">{resend.isSuccess ? 'New link sent. Check your inbox.' : 'Open the link in your email to verify your account.'}</p>
+    {resend.error && <p role="alert">{resend.error.message}</p>}
+    <Button size="sm" variant="outline" onClick={() => resend.mutate()} disabled={resend.isPending}>
+      {resend.isPending ? 'Sending…' : 'Resend verification email'}
+    </Button>
+  </aside>
+}
