@@ -36,7 +36,7 @@ body:has(.landing,.auth) { background:var(--color-lilac); }
 .pitch { padding:6vh 0 8vh; position:relative; z-index:1; }
 .eyebrow,.tag,.poster span { font-size:.78rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
 .signal { width:12px; height:12px; border-radius:50%; background:var(--color-lime); box-shadow:0 0 0 4px #191720; margin-left:4px; }
-.pitch h1 { font-size:clamp(5rem,12.2vw,12.5rem); line-height:.85; letter-spacing:-.095em; margin:2.1rem 0 1.8rem -.055em; }
+.pitch h1 { font-size:clamp(5rem,12.2vw,12.5rem); line-height:.85; letter-spacing:-.075em; margin:2.1rem 0 1.8rem -.055em; }
 .pitch h1 span { color:#5432b5; }
 .pitch p { font-size:clamp(1.1rem,1.55vw,1.5rem); max-width:22em; margin-bottom:1.8rem; font-weight:500; letter-spacing:-.025em; }
 .pitch a svg { margin-left:16px; width:24px; height:24px; color:var(--color-lime); }
@@ -61,7 +61,7 @@ body:has(.landing,.auth) { background:var(--color-lilac); }
   .pitch h1 { font-size:clamp(5.8rem,21vw,8rem); margin:22px 0; }
   .pitch p { margin:0 auto 20px; max-width:21em; font-size:1rem; }
   .pitch a { min-height:54px; }
-  .display { width:100vw; position:relative; inset:auto; height:clamp(380px,100vw,500px); margin-top:0; }
+  .display { width:100vw; position:relative; overflow:clip; inset:auto; height:clamp(380px,100vw,500px); margin-top:0; }
   .tape { height:60px; }
   .tape span { font-size:1.3rem; }
 }

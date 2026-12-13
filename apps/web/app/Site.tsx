@@ -4,11 +4,12 @@ import { Bookings } from './Bookings'
 import { Events } from './Events'
 import { Auth, Verify, VerificationNotice } from './Auth'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link, Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { Button } from './button'
 import { session, request } from './http'
 
 export default function Site() {
+  const { pathname } = useLocation()
   const { data: user, isPending, error, refetch } = useQuery({ queryKey: ['session'], queryFn: session })
   const client = useQueryClient()
   const logout = useMutation({
@@ -38,16 +39,16 @@ export default function Site() {
     </header>
     {logout.error && <p role="alert">{logout.error.message}</p>}
     <main>
-      <Routes>
+      {pathname === '/' ? <Landing signedIn={!!user} /> : <Routes>
         <Route path="/verify" element={<Verify />} />
-        <Route path="/" element={<Landing signedIn={!!user} />} />
+
         <Route path="/login" element={user ? <Navigate to="/events" replace /> : <Auth />} />
         <Route path="/register" element={user ? <Navigate to="/events" replace /> : <Auth register />} />
         {user && <Route path="/bookings" element={<Bookings />} />}
         {user?.role === 'admin' && <Route path="/admin" element={<Admin />} />}
         {user && <Route path="/events" element={<>{!user.emailVerified && <VerificationNotice />}<Events /></>} />}
         <Route path="*" element={<Navigate replace to={user ? '/' : '/login'} />} />
-      </Routes>
+      </Routes>}
     </main>
   </>
 }
