@@ -2,7 +2,7 @@ import { Landing } from './Landing'
 import { Admin } from './Admin'
 import { Bookings } from './Bookings'
 import { Events } from './Events'
-import { Auth } from './Auth'
+import { Auth, Verify } from './Auth'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, Route, Routes } from 'react-router'
 import { Button } from './button'
@@ -39,6 +39,7 @@ export default function Site() {
     {logout.error && <p role="alert">{logout.error.message}</p>}
     <main>
       <Routes>
+        <Route path="/verify" element={<Verify />} />
         <Route path="/" element={<Landing signedIn={!!user} />} />
         <Route path="/login" element={user ? <Navigate to="/events" replace /> : <Auth />} />
         <Route path="/register" element={user ? <Navigate to="/events" replace /> : <Auth register />} />

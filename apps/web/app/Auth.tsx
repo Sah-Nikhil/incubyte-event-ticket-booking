@@ -1,5 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate } from 'react-router'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import type { User } from '@turnstile/contracts'
 import { Button } from './button'
 import { request } from './http'
@@ -37,5 +37,27 @@ export function Auth({ register = false }: { register?: boolean }) {
         <Link className="underline" to={register ? '/login' : '/register'}>{register ? 'Log in' : 'Create account'}</Link>
       </p>
     </form>
+  </section>
+}
+
+export function Verify() {
+  const [params] = useSearchParams()
+  const token = params.get('token') || ''
+  const client = useQueryClient()
+  const { isPending, error } = useQuery({
+    queryKey: ['verification', token], retry: false, staleTime: Infinity, gcTime: 0,
+    queryFn: async () => {
+      const verified = await request<User>('/auth/verify?token=' + encodeURIComponent(token))
+      const current = client.getQueryData<User | null>(['session'])
+      if (current && current.id === verified.id) client.setQueryData(['session'], verified)
+      return true
+    },
+  })
+  return <section className="auth">
+    <div className="paper grid gap-5">
+      <h1 className="text-4xl">{isPending ? 'Verifying email…' : error ? 'Verification failed' : 'Email verified'}</h1>
+      {error && <p role="alert">{error.message} Sign in to request a new link.</p>}
+      <Button asChild><Link replace to="/events">Continue</Link></Button>
+    </div>
   </section>
 }
