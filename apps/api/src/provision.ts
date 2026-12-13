@@ -12,4 +12,38 @@ export async function provision(db: Pool, address: string, password: string) {
   const { rows } = await db.query('SELECT role FROM accounts WHERE email=$1', [email])
   if (rows[0].role !== 'admin') throw new Error('Admin email belongs to a regular user')
 }
-export async function seedEvents(_db: Pool, _now: Date) {}
+// Prices are in rupees. Times are local hours in India.
+const programme = [
+  ['Midnight Frequencies', 'Music', 'Mehboob Studios, Mumbai', 1499, 220, 20, 'An evening of live synths and analogue drum machines.'],
+  ['The Sunday Roast', 'Comedy', 'The Habitat, Mumbai', 499, 3, 19, 'Six comics trade stories about the city and its people.'],
+  ['Monsoon League Final', 'Sports', 'Kanteerava Stadium, Bengaluru', 799, 0, 17, 'Cheer from the east stand as the final two clubs compete for the cup.'],
+  ['Ink and Indigo', 'Workshops', 'Jawahar Kala Kendra, Jaipur', 1200, 18, 10, 'Carve a block and print a cotton scarf. Materials included.'],
+  ['Letters from Home', 'Theatre', 'Prithvi Theatre, Mumbai', 650, 95, 18, 'A bilingual play about two sisters and a box of letters.'],
+  ['Design Assembly', 'Conferences', 'India Habitat Centre, Delhi', 2500, 340, 9, 'A day of talks on inclusive design and public spaces.'],
+  ['Raag at Dawn', 'Music', 'Sunder Nursery, Delhi', 0, 80, 7, 'An open-air recital of morning ragas on the lawn.'],
+  ['Lantern Bazaar', 'Festivals', 'Dilli Haat, Delhi', 250, 500, 16, 'Local makers, regional food and a lantern parade after sunset.'],
+  ['Clay Stories', 'Art and culture', 'Kochi Biennale Pavilion, Kochi', 350, 26, 14, 'Walk through an exhibition of contemporary ceramics with the curator.'],
+  ['Backwater Paddle', 'Sports', 'Vembanad Lake, Alappuzha', 1800, 8, 7, 'A guided kayaking circuit with equipment and breakfast included.'],
+  ['Laugh Lines', 'Comedy', 'The Comedy Theatre, Hyderabad', 599, 120, 20, 'Stand-up in English and Hindi with a local opening act.'],
+  ['The Last Tram', 'Theatre', 'Academy of Fine Arts, Kolkata', 450, 140, 19, 'A Bengali drama set on a tram through north Kolkata.'],
+  ['Saltwater Sessions', 'Music', 'Kala Academy, Panaji', 999, 90, 18, 'Acoustic guitars, hand percussion and a sunset set by the river.'],
+  ['Code by the Coast', 'Conferences', 'Chennai Trade Centre, Chennai', 1999, 450, 10, 'Engineering talks, live demos and a roundtable on developer tools.'],
+  ['Coffee Lab', 'Workshops', 'Indiranagar, Bengaluru', 850, 12, 11, 'Compare three Indian estates and practise pour-over brewing.'],
+  ['City Sketch Walk', 'Art and culture', 'Shaniwar Wada, Pune', 0, 30, 8, 'Bring a sketchbook for a guided walk through the old city.'],
+  ['Riverfront 10K', 'Sports', 'Sabarmati Riverfront, Ahmedabad', 750, 225, 6, 'A timed run along the river with water stations and finish medals.'],
+  ['Night Book Exchange', 'Other', 'Church Street, Bengaluru', 100, 40, 18, 'Bring a book to trade and meet independent publishers.'],
+  ['Harvest Table', 'Festivals', 'Leisure Valley, Chandigarh', 399, 240, 13, 'A community lunch with Punjabi folk dance and live dhol.'],
+  ['Strings of the Desert', 'Music', 'Mehrangarh Fort, Jodhpur', 2250, 160, 19, 'An intimate folk concert in the fort courtyard.'],
+] as const
+
+export async function seedEvents(db: Pool, now: Date) {
+  for (const [index, [name, category, venue, price, seats, hour, description]] of programme.entries()) {
+    const startsAt = new Date(now.getTime() + (2 + index * 2) * 86400_000)
+    startsAt.setUTCHours(hour - 6, 30, 0, 0)
+    await db.query(
+      `INSERT INTO events(code,name,category,venue,base_price_paise,capacity,seats_available,starts_at,description)
+       VALUES ($1,$2,$3,$4,$5,$6,$6,$7,$8) ON CONFLICT (code) DO NOTHING`,
+      ['IND-' + (index + 101), name, category, venue, price * 100, seats, startsAt, description],
+    )
+  }
+}
