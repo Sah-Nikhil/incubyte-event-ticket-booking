@@ -264,3 +264,20 @@ test('dynamic pricing recalculates at each threshold and rejects stale quotes', 
   const reversed = await cancel(token, first.body.id).expect(200)
   expect(reversed.body.event.pricePaise).toBe(1001)
 })
+test('verified email is required for bookings when enabled', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  const api = request(site.app)
+  const email = 'gate@example.com'
+  const { body } = await api.post('/api/auth/register').send({ ...credentials, email }).expect(201)
+  const bearer = 'Bearer ' + body.token
+  site.options.requireVerification = true
+  try {
+    const denied = await book(bearer, id, 1).expect(403)
+    expect(denied.body.code).toBe('EMAIL_UNVERIFIED')
+    await api.get('/api/auth/verify' + new URL(site.inbox.get(email)!).search).expect(200)
+    await book(bearer, id, 1).expect(201)
+  } finally {
+    site.options.requireVerification = false
+  }
+})

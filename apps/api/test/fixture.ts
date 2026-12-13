@@ -21,6 +21,7 @@ export async function fixture() {
   let clock = new Date('2030-01-01T00:00:00Z')
   const inbox = new Map<string, string>()
   const options = {
+    requireVerification: false,
     secret: randomUUID(),
     origin: 'http://localhost:5173',
     now: () => clock,
@@ -30,6 +31,7 @@ export async function fixture() {
     app: createApp({ db, ...options }),
     get db() { return db },
     inbox,
+    options,
     setTime(iso: string) { clock = new Date(iso) },
     async restart() {
       await db.end()
