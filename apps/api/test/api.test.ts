@@ -142,3 +142,18 @@ test('seed data includes twenty distinct future events and limited inventory', a
   expect(shows).toContainEqual(expect.objectContaining({ seatsAvailable: 0 }))
   expect(shows).toContainEqual(expect.objectContaining({ seatsAvailable: 3 }))
 })
+const edit = (token: string, id: string, input: object) =>
+  request(site.app).put('/api/events/' + id).set('Authorization', token).send(input)
+const remove = (token: string, id: string) =>
+  request(site.app).delete('/api/events/' + id).set('Authorization', token)
+const add = (token: string, id: string, seats: number) =>
+  request(site.app).post('/api/events/' + id + '/add-seats').set('Authorization', token).send({ seats })
+test('management preserves unique codes and inventory on edits', async () => {
+  const token = await manager()
+  const id = await publish(token, { code: 'CHANGE' })
+  await publish(token, { code: 'OTHER' })
+  await edit(token, id, { code: '  other ' }).expect(409)
+  await edit(token, id, { capacity: 20 }).expect(400)
+  const result = await edit(token, id, { code: 'change', category: 'Sports', pricePaise: 0 }).expect(200)
+  expect(result.body).toMatchObject({ code: 'CHANGE', category: 'Sports', pricePaise: 0, seatsAvailable: 10 })
+})
