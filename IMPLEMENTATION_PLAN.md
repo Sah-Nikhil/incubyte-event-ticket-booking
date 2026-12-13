@@ -33,6 +33,22 @@ Use [Phantom](https://phantom.com/), [Spline](https://spline.design/) and [Merci
 
 Follow the [roadmap](ROADMAP.md) and [approved test plan](docs/phases/01-testing.md). Agree on each public contract before splitting client and API work. Assign one owner to shared files. Integrate and verify each completed slice before merging its phase branch without squashing.
 
-## Open decisions
+## Storage and API
 
-Confirm database access, session handling, email delivery, event code generation, edits after booking, price automation, API contracts and visual direction before scaffolding.
+Use `pg`, parameterized SQL and numbered migrations. Run tests against isolated PostgreSQL, including a temporary PostgreSQL service in CI. Keep production credentials out of builds and test jobs.
+
+Use UUID primary keys, snake_case SQL names, camelCase JSON and ISO 8601 UTC timestamps. Accounts hold normalized emails, password hashes, roles and verification state. Events hold schedule, venue, category, artwork URL, description, base price, pricing mode, capacity, availability and deletion state. Each booking links an account and event to a quantity, original price, timestamp and status.
+
+Generate codes like `TRN-7KMP-9XQF` unless an admin supplies one. Accept HTTPS artwork or use the built-in poster. Once confirmed bookings exist, lock the event start and venue. Keep the title, category, description, artwork and price editable.
+
+Optional dynamic pricing uses the occupancy before a booking. Increase the base price by 10% at 50% occupancy, 25% at 75%, and 50% at 90%. Round to whole paise. If the displayed price changes, reject the stale confirmation with 409 and show the revised price before asking again.
+
+Use HTTP-only cookies with origin checks for browser sessions and bearer tokens for API clients. Send verification links through Resend in production. Provide a local delivery adapter for development. Require verification to book in production by default, while allowing discovery after login.
+
+Return 201 for new resources, 204 for deletion and structured errors with a code and message. Use 400 for invalid input, 401 for missing authentication, 403 for denied operations, 404 for unknown resources and 409 for conflicts.
+
+## Presentation and priorities
+
+Use a public landing page and authenticated discovery. Give Turnstile a lavender and ink palette with lime accents. The confirmation ticket should hang from an interactive lanyard inspired by [React Bits](https://reactbits.dev/components/lanyard). Use original art and implementation.
+
+Finish assessment requirements, TDD evidence and chat history first. Prioritize responsive design, CI, concurrency, deployment and verification over optional pricing and ticket effects. Google OAuth comes last.
