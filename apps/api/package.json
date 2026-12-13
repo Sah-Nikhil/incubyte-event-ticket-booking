@@ -8,6 +8,7 @@
     "migrate": "node --env-file-if-exists=.env --import tsx src/migrate.ts",
     "seed": "node --env-file-if-exists=.env --import tsx src/seed.ts",
     "test": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run",
+    "coverage": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --coverage --coverage.include=src --coverage.exclude=src/server.ts --coverage.exclude=src/migrate.ts --coverage.exclude=src/seed.ts --coverage.reporter=text-summary --coverage.reporter=json-summary",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && bun build src/runtime.ts --outdir dist --target node --format esm --external express --external pg --external argon2 --external jsonwebtoken --external cookie --external zod"
   },
@@ -27,6 +28,7 @@
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.0",
     "@types/supertest": "^6.0.0",
+    "@vitest/coverage-v8": "4.1.12",
     "supertest": "^7.1.0",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"
