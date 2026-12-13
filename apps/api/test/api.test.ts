@@ -281,3 +281,21 @@ test('verified email is required for bookings when enabled', async () => {
     site.options.requireVerification = false
   }
 })
+test('throttling limits failed sign-ins and verification resends independently', async () => {
+  const api = request(site.app)
+  const email = 'throttle@example.com'
+  const { body } = await api.post('/api/auth/register').send({ ...credentials, email }).expect(201)
+  const attempt = () => api.post('/api/auth/login').send({ email, password: 'incorrect' })
+  for (let i = 0; i < 5; i++) await attempt().expect(401)
+  await attempt().expect(429)
+  const resend = () => api.post('/api/auth/resend').auth(body.token, { type: 'bearer' })
+  await resend().expect(204)
+  await resend().expect(429)
+  try {
+    site.setTime('2030-01-01T00:01:01Z')
+    await resend().expect(204)
+    await api.post('/api/auth/login').send({ ...credentials, email }).expect(200)
+  } finally {
+    site.setTime('2030-01-01T00:00:00Z')
+  }
+})
