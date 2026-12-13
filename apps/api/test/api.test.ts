@@ -236,3 +236,16 @@ test('cutoffs close cancellation one hour and booking thirty minutes before the 
     site.setTime('2030-01-01T00:00:00Z')
   }
 })
+test('confirmed bookings prevent moving or deleting an event', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  const purchase = await book(token, id, 1).expect(201)
+  await edit(token, id, { venue: 'Other' }).expect(409)
+  await edit(token, id, { startsAt: '2030-02-16T12:00:00Z' }).expect(409)
+  await edit(token, id, { venue: eventInput.venue, startsAt: eventInput.startsAt, pricePaise: 12345 }).expect(200)
+  await remove(token, id).expect(409)
+  await cancel(token, purchase.body.id).expect(200)
+  await remove(token, id).expect(204)
+  const { body } = await history(token).expect(200)
+  expect(body).toContainEqual(expect.objectContaining({ id: purchase.body.id, status: 'cancelled' }))
+})
