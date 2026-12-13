@@ -1,2 +1,5 @@
-import { route, type RouteConfig } from '@react-router/dev/routes'
-export default [route('*', 'Site.tsx')] satisfies RouteConfig
+import { index, route, type RouteConfig } from '@react-router/dev/routes'
+export default [
+  index('Site.tsx', {id: 'landing'}),
+  route('*', 'Site.tsx'),
+] satisfies RouteConfig
