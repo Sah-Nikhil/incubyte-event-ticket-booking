@@ -16,6 +16,9 @@ Open [turnstile-incubyte-web.vercel.app](https://turnstile-incubyte-web.vercel.a
 
 - Register a customer account with any email address. The demo does not send email, so new accounts can book straight away.
 - Sign in as the organizer to manage events. Email: `organizer@turnstile.test`. Password: `Harbour-Monsoon-8856!`
+- Or sign in as the demo customer, who already has a booking. Email: `customer@turnstile.test`. Password: `Tram-Tram-3002!`
+
+[LOGINS.md](LOGINS.md) lists every demo and test account, where each one is set up and which pages and API routes it can use.
 
 These credentials only unlock the demo. Please don't change the seeded events in ways that would confuse other reviewers.
 
