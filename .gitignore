@@ -1,0 +1,5 @@
+.env
+.env.*
+!.env.example
+/Event Ticket Booking System Incubyte Assessment.pdf
+/*.bundle
