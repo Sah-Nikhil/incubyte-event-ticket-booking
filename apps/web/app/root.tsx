@@ -1,8 +1,8 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
-import '@fontsource-variable/dm-sans/latin.css'
-import '@fontsource-variable/space-grotesk/latin.css'
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/space-grotesk'
 import './style.css'
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
