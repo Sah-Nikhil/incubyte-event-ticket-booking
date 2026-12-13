@@ -159,3 +159,20 @@ it('lets an unverified user resend a verification link', async () => {
   expect(await screen.findByText(/New link sent/)).toBeTruthy()
   expect(fetch.mock.calls[2]).toEqual(['/api/auth/resend', expect.objectContaining({method:'POST'})])
 })
+
+it('requires fresh confirmation of a revised dynamic price', async () => {
+  const user = userEvent.setup()
+  const fetch = visit('/events', [me, [show], Response.json({
+    code:'PRICE_CHANGED', message:'Price changed.', pricePaise: 38000,
+  }, {status:409}), [show], {...booking, tickets:1, totalPaise:38000}, [show]])
+  await user.click(await screen.findByRole('button', {name: 'Book'}))
+  const confirm = screen.getByRole('button', {name:'Confirm booking'})
+  await user.click(confirm)
+  expect(await screen.findByText('₹380')).toBeTruthy()
+  expect(screen.getByRole('alert').textContent).toMatch(/review/i)
+  await user.click(confirm)
+  expect(await screen.findByText('Booking confirmed')).toBeTruthy()
+  expect(fetch.mock.calls[4]).toEqual(['/api/events/e1/book', expect.objectContaining({
+    body: JSON.stringify({tickets: 1, expectedPricePaise: 38000}),
+  })])
+})
