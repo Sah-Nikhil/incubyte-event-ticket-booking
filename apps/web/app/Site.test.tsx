@@ -123,3 +123,17 @@ it('publishes an event with an IST start and optional dynamic pricing', async ()
     pricePaise: 32550, startsAt: '2099-01-04T13:30:00.000Z', capacity: 20, dynamicPricing: true,
   })
 })
+
+it.each([
+  ['Edit', 'Save changes', 'PUT', '/api/events/e1'],
+  ['Add seats', 'Confirm seats', 'POST', '/api/events/e1/add-seats'],
+  ['Delete', 'Delete event', 'DELETE', '/api/events/e1'],
+])('confirms admin actions for %s on the chosen event', async (action, confirm, method, url) => {
+  const user = userEvent.setup()
+  const fetch = visit('/admin', [admin, [show], show, []])
+  await user.click(await screen.findByRole('button', {name: action}))
+  if (action === 'Add seats') await user.type(screen.getByLabelText('Seats to add'), '7')
+  if (action === 'Edit') expect(screen.getByLabelText<HTMLInputElement>('Venue').readOnly).toBe(true)
+  await user.click(screen.getByRole('button', {name: confirm}))
+  expect(fetch.mock.calls[2]).toEqual([url, expect.objectContaining({method})])
+})
