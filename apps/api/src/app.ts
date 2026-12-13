@@ -1,4 +1,4 @@
-import { auth } from './auth.ts'
+import { auth, authorize } from './auth.ts'
 import { errors, Problem } from './http.ts'
 import express from 'express'
 import type { Pool } from 'pg'
@@ -25,6 +25,14 @@ export function createApp(options: Options) {
   })
   app.use(express.json({ limit: '32kb' }))
   app.use('/api/auth', auth(options))
+  app.use(['/api/events', '/api/bookings'], authorize(options))
+  app.use('/api/events', (req, res, next) => {
+    const booking = req.method === 'POST' && /^\/[^/]+\/book\/?$/i.test(req.path)
+    if (!booking && !['GET', 'HEAD'].includes(req.method) && res.locals.user.role !== 'admin') {
+      throw new Problem(403, 'ADMIN_REQUIRED', 'Only admins can manage events.')
+    }
+    next()
+  })
   app.use(errors)
   return app
 }
