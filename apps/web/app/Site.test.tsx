@@ -45,3 +45,27 @@ it.each(['register', 'login'])('submits %s credentials and opens discovery', asy
     body: JSON.stringify({ email: me.email, password: 'passphrase' }),
   })])
 })
+
+const show = {
+  id: 'e1', code: 'HI', name: 'Supernova', category: 'Music', venue: 'Pune',
+  pricePaise: 32550, basePricePaise: 32550, seatsAvailable: 5, capacity: 20,
+  startsAt: '2099-01-04T13:30:00Z', imageUrl: '', description: '', dynamicPricing: false,
+}
+
+it('combines discovery filters with prices in paise and distinguishes full and closed events', async () => {
+  const user = userEvent.setup()
+  const fetch = visit('/events', [me, [show], [
+    {...show, seatsAvailable: 0},
+    {...show, id: 'e2', name: 'Later', startsAt: new Date(Date.now() + 120000).toISOString()},
+  ]])
+  expect(await screen.findByText(show.name)).toBeTruthy()
+  await user.type(screen.getByLabelText('Event name'), 'Sup')
+  await user.click(screen.getByRole('button', { name: 'Filters' }))
+  await user.type(screen.getByLabelText('Venue'), 'Pune')
+  await user.type(screen.getByLabelText('Max price (₹)'), '325.50')
+  await user.click(screen.getByRole('button', { name: 'Search' }))
+  expect((await screen.findByRole<HTMLButtonElement>('button', { name: 'Sold out' })).disabled).toBe(true)
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Booking closed' }).disabled).toBe(true)
+  expect(fetch.mock.calls.at(-1)).toEqual(['/api/events/search?name=Sup&venue=Pune&maxPrice=32550'])
+  expect(screen.queryByText('Manage events')).toBeNull()
+})
