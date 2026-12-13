@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import Site from './Site'
@@ -88,4 +88,60 @@ it('shows both deadlines, confirms quantity at quoted price and displays the boo
   expect(fetch.mock.calls[2]).toEqual(['/api/events/e1/book', expect.objectContaining({
     body: JSON.stringify({tickets: 2, expectedPricePaise: 32550}),
   })])
+})
+
+it('shows original totals and cancels only eligible bookings', async () => {
+  const user = userEvent.setup()
+  const partial = {...booking, id: 'b2', event: {...show, startsAt: new Date(Date.now() + 2700000).toISOString()}}
+  const cancelled = {...booking, status: 'cancelled'}
+  const fetch = visit('/bookings', [me, [{...booking, event: {...show, pricePaise: 100}}, partial], cancelled, [cancelled, partial]])
+  expect(await screen.findAllByText('₹651')).toHaveLength(2)
+  await user.click(screen.getByRole('button', {name: 'Cancel booking'}))
+  await user.click(screen.getByRole('button', {name: 'Confirm cancellation'}))
+  expect(await screen.findByText('Cancelled')).toBeTruthy()
+  expect(screen.queryByRole('button', {name: 'Cancel booking'})).toBeNull()
+  expect(fetch.mock.calls[2]).toEqual(['/api/bookings/b1/cancel', expect.objectContaining({method: 'POST'})])
+})
+
+const admin = {...me, role: 'admin'}
+
+it('publishes an event with an IST start and optional dynamic pricing', async () => {
+  const user = userEvent.setup()
+  const fetch = visit('/admin', [admin, [], show, [show]])
+  await user.click(await screen.findByRole('button', {name: 'Create event'}))
+  await user.type(screen.getByLabelText('Event name'), show.name)
+  await user.type(screen.getByLabelText('Venue'), show.venue)
+  fireEvent.change(screen.getByLabelText('Date and time (IST)'), {target: {value: '2099-01-04T19:00'}})
+  await user.type(screen.getByLabelText('Base price (₹)'), '325.50')
+  await user.type(screen.getByLabelText('Capacity'), '20')
+  await user.click(screen.getByLabelText('Dynamic pricing'))
+  await user.click(screen.getByRole('button', {name: 'Publish event'}))
+  expect(await screen.findByText(show.name)).toBeTruthy()
+  const call = fetch.mock.calls[2] as unknown as [string, RequestInit]
+  expect(call[0]).toBe('/api/events')
+  expect(JSON.parse(String(call[1].body))).toMatchObject({
+    pricePaise: 32550, startsAt: '2099-01-04T13:30:00.000Z', capacity: 20, dynamicPricing: true,
+  })
+})
+
+it.each([
+  ['Edit', 'Save changes', 'PUT', '/api/events/e1'],
+  ['Add seats', 'Confirm seats', 'POST', '/api/events/e1/add-seats'],
+  ['Delete', 'Delete event', 'DELETE', '/api/events/e1'],
+])('confirms admin actions for %s on the chosen event', async (action, confirm, method, url) => {
+  const user = userEvent.setup()
+  const fetch = visit('/admin', [admin, [show], show, []])
+  await user.click(await screen.findByRole('button', {name: action}))
+  if (action === 'Add seats') await user.type(screen.getByLabelText('Seats to add'), '7')
+  if (action === 'Edit') expect(screen.getByLabelText<HTMLInputElement>('Venue').readOnly).toBe(true)
+  await user.click(screen.getByRole('button', {name: confirm}))
+  expect(fetch.mock.calls[2]).toEqual([url, expect.objectContaining({method})])
+})
+
+it('routes landing visitors to account creation without exposing upcoming events', async () => {
+  const user = userEvent.setup()
+  visit('/', [guest()])
+  await user.click(await screen.findByRole('link', {name: 'Explore events'}))
+  expect(await screen.findByLabelText('Email')).toBeTruthy()
+  expect(screen.getByRole('button', {name: 'Create account'})).toBeTruthy()
 })

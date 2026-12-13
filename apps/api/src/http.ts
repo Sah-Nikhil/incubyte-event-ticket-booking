@@ -13,6 +13,8 @@ export const errors: ErrorRequestHandler = (error, _req, res, _next) => {
   } else if (error instanceof ZodError) {
     const issue = error.issues[0]
     res.status(400).json({ code: 'INVALID_INPUT', message: [issue.path.join('.'), issue.message].filter(Boolean).join(': ') })
+  } else if (error.constraint === 'events_code_key') {
+    res.status(409).json({ code: 'DUPLICATE_CODE', message: 'This event code is already in use.' })
   } else if (error.code === '23505') {
     res.status(409).json({ code: 'EMAIL_TAKEN', message: 'This email address is already registered.' })
   } else if (error.type === 'entity.parse.failed' || error.type === 'entity.too.large') {

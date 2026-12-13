@@ -1,3 +1,4 @@
+import { provision, seedEvents } from '../src/provision.ts'
 import request from 'supertest'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { fixture } from './fixture.ts'
@@ -70,4 +71,105 @@ test('protected routes reject anonymous and invalid sessions and restrict event 
   }
   for (const route of routes.slice(5)) await route().set('Authorization', token).expect(403)
   await api.post('/api/auth/register').send({ ...credentials, role: 'admin' }).expect(400)
+})
+const admin = { ...credentials, email: 'admin@example.com' }
+async function manager() {
+  await provision(site.db, admin.email, admin.password)
+  const { body } = await request(site.app).post('/api/auth/login').send(admin).expect(200)
+  expect(body.user).toMatchObject({ role: 'admin', emailVerified: true })
+  return 'Bearer ' + body.token
+}
+test('provisioning an admin is repeatable and never promotes registered users', async () => {
+  await manager()
+  await manager()
+  const account = { ...credentials, email: 'claimed@example.com' }
+  await request(site.app).post('/api/auth/register').send(account).expect(201)
+  await expect(provision(site.db, account.email, account.password)).rejects.toThrow()
+  const { body } = await request(site.app).post('/api/auth/login').send(account).expect(200)
+  expect(body.user.role).toBe('user')
+})
+test('creation normalizes unique codes and initializes availability', async () => {
+  const token = await manager()
+  const create = (data: object) => request(site.app).post('/api/events').set('Authorization', token).send(data)
+  const { body } = await create(eventInput).expect(201)
+  expect(body).toMatchObject({ code: 'JAZZ-1', seatsAvailable: 10, basePricePaise: 12000 })
+  await create({ ...eventInput, code: 'JAZZ-1' }).expect(409)
+  await create({ ...eventInput, code: 'past', startsAt: '2029-12-30T00:00:00Z' }).expect(400)
+  const free = await create({ ...eventInput, code: undefined, pricePaise: 0 }).expect(201)
+  expect(free.body.code).toBeTruthy()
+})
+async function publish(token: string, overrides: object = {}) {
+  const { body } = await request(site.app).post('/api/events').set('Authorization', token)
+    .send({ ...eventInput, code: undefined, ...overrides }).expect(201)
+  return body.id as string
+}
+
+const list = (token: string) => request(site.app).get('/api/events').set('Authorization', token)
+test('discovery lists upcoming events and combines inclusive IST filters', async () => {
+  const token = await manager()
+  const id = await publish(token, { name: 'Mango', venue: 'Chennai beach', category: 'Sports',
+    pricePaise: 3000, capacity: 0, startsAt: '2030-01-02T18:30:00Z' })
+  await publish(token, { name: 'Mango', venue: 'Delhi', startsAt: '2030-01-01T01:00:00Z' })
+  site.setTime('2030-01-01T01:00:00Z')
+  const { body } = await list(token).expect(200)
+  site.setTime('2030-01-01T00:00:00Z')
+  expect(body[0]).toMatchObject({ id, seatsAvailable: 0 })
+  const search = async (filters: object) => {
+    const result = await request(site.app).get('/api/events/search').set('Authorization', token).query(filters).expect(200)
+    return result.body.map((row: {id:string}) => row.id)
+  }
+  const filters = { name: 'ANG', venue: 'BEac', category: 'Sports', from: '2030-01-03', to: '2030-01-03', minPrice: 3000, maxPrice: 3000 }
+  expect(await search(filters)).toEqual([id])
+  for (const invalid of [{name:'peach'}, {venue:'Delhi'}, {category:'Music'}, {to:'2030-01-02'},
+    {from:'2030-01-04'}, {maxPrice:2999}, {minPrice:3001}]) {
+    expect(await search(invalid)).not.toContain(id)
+  }
+})
+test('generated event codes use readable Turnstile identifiers', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  const { body } = await list(token).expect(200)
+  expect(body.find((e: {id: string}) => e.id === id).code).toMatch(/^TRN-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/)
+})
+test('seed data includes twenty distinct future events and limited inventory', async () => {
+  const token = await manager()
+  const day = new Date('2030-01-01T00:00:00Z')
+  await seedEvents(site.db, day)
+  await seedEvents(site.db, day)
+  const { body } = await list(token).expect(200)
+  const shows = body.filter((e: {code: string}) => e.code.startsWith('IND-'))
+  expect(shows).toHaveLength(20)
+  expect(shows).toContainEqual(expect.objectContaining({ seatsAvailable: 0 }))
+  expect(shows).toContainEqual(expect.objectContaining({ seatsAvailable: 3 }))
+})
+const edit = (token: string, id: string, input: object) =>
+  request(site.app).put('/api/events/' + id).set('Authorization', token).send(input)
+const remove = (token: string, id: string) =>
+  request(site.app).delete('/api/events/' + id).set('Authorization', token)
+const add = (token: string, id: string, seats: number) =>
+  request(site.app).post('/api/events/' + id + '/add-seats').set('Authorization', token).send({ seats })
+test('management preserves unique codes and inventory on edits', async () => {
+  const token = await manager()
+  const id = await publish(token, { code: 'CHANGE' })
+  await publish(token, { code: 'OTHER' })
+  await edit(token, id, { code: '  other ' }).expect(409)
+  await edit(token, id, { capacity: 20 }).expect(400)
+  const result = await edit(token, id, { code: 'change', category: 'Sports', pricePaise: 0 }).expect(200)
+  expect(result.body).toMatchObject({ code: 'CHANGE', category: 'Sports', pricePaise: 0, seatsAvailable: 10 })
+})
+test('adding seats raises both counts by the same positive integer', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  for (const count of [0, -1, 0.5]) await add(token, id, count).expect(400)
+  const { body } = await add(token, id, 50).expect(200)
+  expect(body).toMatchObject({ capacity: 60, seatsAvailable: 60 })
+})
+test('deletion hides the event and prevents later edits', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  await remove(token, id).expect(204)
+  const { body } = await list(token).expect(200)
+  expect(body).not.toContainEqual(expect.objectContaining({ id }))
+  await add(token, id, 1).expect(404)
+  await edit(token, id, { name: 'Gone' }).expect(404)
 })

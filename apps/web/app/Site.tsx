@@ -1,3 +1,6 @@
+import { Landing } from './Landing'
+import { Admin } from './Admin'
+import { Bookings } from './Bookings'
 import { Events } from './Events'
 import { Auth } from './Auth'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -21,10 +24,11 @@ export default function Site() {
           {[0,90,180,270].map(a => <path key={a} transform={`rotate(${a} 20 20)`} d="M2 5H24L31 12H9Z" fill="currentColor" />)}
         </svg>Turnstile
       </Link>
-      <nav className="flex items-center gap-1">
+      <nav className={user ? 'member' : 'guest'}>
         {user ? <>
           <Link to="/events">Events</Link>
           <Link to="/bookings">My Bookings</Link>
+          {user.role === 'admin' && <Link to="/admin">Manage events</Link>}
           <Button variant="outline" size="sm" disabled={logout.isPending} onClick={() => logout.mutate()}>Log out</Button>
         </> : <>
           <Button variant="ghost" asChild><Link to="/login">Log in</Link></Button>
@@ -35,9 +39,11 @@ export default function Site() {
     {logout.error && <p role="alert">{logout.error.message}</p>}
     <main>
       <Routes>
-        <Route path="/" element={<h1>Turnstile</h1>} />
+        <Route path="/" element={<Landing signedIn={!!user} />} />
         <Route path="/login" element={user ? <Navigate to="/events" replace /> : <Auth />} />
         <Route path="/register" element={user ? <Navigate to="/events" replace /> : <Auth register />} />
+        {user && <Route path="/bookings" element={<Bookings />} />}
+        {user?.role === 'admin' && <Route path="/admin" element={<Admin />} />}
         {user && <Route path="/events" element={<Events />} />}
         <Route path="*" element={<Navigate replace to={user ? '/' : '/login'} />} />
       </Routes>
