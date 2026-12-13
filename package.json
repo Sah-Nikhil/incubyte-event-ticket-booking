@@ -1,0 +1,28 @@
+{
+  "name": "turnstile",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "dev": "concurrently -k \"bun run --cwd apps/api dev\" \"bun run --cwd apps/web dev\"",
+    "migrate": "bun run --cwd apps/api migrate",
+    "seed": "bun run --cwd apps/api seed",
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "eslint apps packages e2e",
+    "test": "bun run --filter '*' test",
+    "build": "bun run --filter '*' build",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.48.0",
+    "typescript": "^5.9.3",
+    "pg": "^8.16.0"
+  }
+}
