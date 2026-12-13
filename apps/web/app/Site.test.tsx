@@ -89,3 +89,16 @@ it('shows both deadlines, confirms quantity at quoted price and displays the boo
     body: JSON.stringify({tickets: 2, expectedPricePaise: 32550}),
   })])
 })
+
+it('shows original totals and cancels only eligible bookings', async () => {
+  const user = userEvent.setup()
+  const partial = {...booking, id: 'b2', event: {...show, startsAt: new Date(Date.now() + 2700000).toISOString()}}
+  const cancelled = {...booking, status: 'cancelled'}
+  const fetch = visit('/bookings', [me, [{...booking, event: {...show, pricePaise: 100}}, partial], cancelled, [cancelled, partial]])
+  expect(await screen.findAllByText('₹651')).toHaveLength(2)
+  await user.click(screen.getByRole('button', {name: 'Cancel booking'}))
+  await user.click(screen.getByRole('button', {name: 'Confirm cancellation'}))
+  expect(await screen.findByText('Cancelled')).toBeTruthy()
+  expect(screen.queryByRole('button', {name: 'Cancel booking'})).toBeNull()
+  expect(fetch.mock.calls[2]).toEqual(['/api/bookings/b1/cancel', expect.objectContaining({method: 'POST'})])
+})
