@@ -1,4 +1,4 @@
-# Event ticket booking
+# Turnstile
 
 Users book tickets for upcoming events. Each booking belongs to the user who made it.
 
@@ -13,9 +13,18 @@ A scheduled activity at a venue with a ticket price and a number of **seats avai
 **Event code**:
 A unique code for an **event**, distinct from its ID.
 
+**Capacity**:
+The total number of seats offered for an **event**, including seats already booked.
+
 **Seats available**:
-The number of tickets users can still book for an **event**.
+The portion of **capacity** that confirmed bookings have not claimed. Seats can remain available after online booking closes.
 _Avoid_: Total capacity
+
+**Booking cutoff**:
+The instant online booking closes, 30 minutes before the **event** starts.
+
+**Cancellation cutoff**:
+The instant owners can no longer cancel, one hour before the **event** starts.
 
 **Booking**:
 A record of one user's tickets for one **event**. Its status is confirmed or cancelled.
@@ -25,4 +34,4 @@ _Avoid_: Order, reservation
 The ticket price at the time of a **booking** multiplied by the number of tickets booked.
 
 **Cancellation**:
-The owner's reversal of a confirmed **booking** before the **event** starts. It returns the booked tickets to the **seats available**.
+The owner's reversal of an entire confirmed **booking** before the **cancellation cutoff**. It returns every booked ticket to the **seats available**.

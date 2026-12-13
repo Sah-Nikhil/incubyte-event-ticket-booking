@@ -25,17 +25,20 @@ Independent work can run in parallel once the interfaces are agreed. Give each c
 ## [Phase 2](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/issues/2) Register and sign in
 
 - [ ] Register and log in through the UI. Verify persistence after restart and token checks on protected routes.
+- [ ] Verify email ownership. Test invalid, expired and reused verification links. Consider Google OAuth only after required functionality passes.
 - [ ] Seed an admin through a separate command. Verify public registration cannot grant admin privileges.
 
 ## [Phase 3](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/issues/3) Publish and find events
 
 - [ ] Exercise admin creation, editing, deletion and seat additions. Reject duplicate codes and unauthorized changes.
 - [ ] Show upcoming events and verify all five search criteria against stored data.
+- [ ] Seed about 20 events with dates relative to setup. Include sold-out, scarce and free events.
 
 ## [Phase 4](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/issues/4) Book and cancel
 
 - [ ] Verify quantity limits, seat counts, price history, ownership and time boundaries through the API and UI.
 - [ ] Exercise two users competing for the final seat. Confirm only one booking succeeds.
+- [ ] Verify the 60-minute cancellation cutoff and 30-minute booking cutoff. Warn users before confirming a booking they cannot cancel.
 
 ## [Phase 5](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/issues/5) Verify and submit
 

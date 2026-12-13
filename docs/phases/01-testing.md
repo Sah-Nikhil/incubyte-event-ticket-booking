@@ -15,6 +15,8 @@ Apply the production migrations to an isolated PostgreSQL test database. Use a d
 1. Create an event and book tickets. Restart the API against the same test database. Log in again and read the booking and remaining seats.
 2. Submit two requests for the last seat as different users over independent connections. Expect one success and one explicit insufficient-seats error. A server error fails the test. Read availability through the events API and each user's history through My Bookings. Verify zero seats remain and only the successful caller owns a booking for that event.
 3. Cancel the same booking twice. Verify one cancellation succeeds and the seats return exactly once.
+4. For a 19:00 IST event, verify owner cancellation at 17:59:59 and rejection at 18:00. Verify booking at 18:29:59 and rejection at 18:30. Use separate fixtures and a controlled clock. Check that a rejected request leaves availability unchanged.
+5. Attempt cancellation as a different user with admin privileges. Verify the booking and inventory remain unchanged.
 
 ## Browser evidence
 
