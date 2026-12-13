@@ -102,3 +102,24 @@ it('shows original totals and cancels only eligible bookings', async () => {
   expect(screen.queryByRole('button', {name: 'Cancel booking'})).toBeNull()
   expect(fetch.mock.calls[2]).toEqual(['/api/bookings/b1/cancel', expect.objectContaining({method: 'POST'})])
 })
+
+const admin = {...me, role: 'admin'}
+
+it('publishes an event with an IST start and optional dynamic pricing', async () => {
+  const user = userEvent.setup()
+  const fetch = visit('/admin', [admin, [], show, [show]])
+  await user.click(await screen.findByRole('button', {name: 'Create event'}))
+  await user.type(screen.getByLabelText('Event name'), show.name)
+  await user.type(screen.getByLabelText('Venue'), show.venue)
+  await user.type(screen.getByLabelText('Date and time (IST)'), '2099-01-04T19:00')
+  await user.type(screen.getByLabelText('Base price (₹)'), '325.50')
+  await user.type(screen.getByLabelText('Capacity'), '20')
+  await user.click(screen.getByLabelText('Dynamic pricing'))
+  await user.click(screen.getByRole('button', {name: 'Publish event'}))
+  expect(await screen.findByText(show.name)).toBeTruthy()
+  const call = fetch.mock.calls[2] as unknown as [string, RequestInit]
+  expect(call[0]).toBe('/api/events')
+  expect(JSON.parse(String(call[1].body))).toMatchObject({
+    pricePaise: 32550, startsAt: '2099-01-04T13:30:00.000Z', capacity: 20, dynamicPricing: true,
+  })
+})
