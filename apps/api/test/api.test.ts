@@ -32,3 +32,15 @@ test('login grants cookie and bearer access until logout', async () => {
   await api.post('/api/auth/logout').set('Cookie', cookie).set('Origin', 'http://localhost:5173').expect(204)
   await api.get('/api/auth/me').set('Authorization', bearer).expect(401)
 })
+test('verification links rotate on resend and work only once', async () => {
+  const api = request(site.app)
+  const email = 'verify@example.com'
+  const { body } = await api.post('/api/auth/register').send({ ...credentials, email }).expect(201)
+  const verification = () => '/api/auth/verify' + new URL(site.inbox.get(email)!).search
+  expect(site.inbox.has(email)).toBe(true)
+  const initial = verification()
+  await api.post('/api/auth/resend').auth(body.token, { type: 'bearer' }).expect(204)
+  await api.get(initial).expect(400)
+  await api.get(verification()).expect(200, { ...body.user, emailVerified: true })
+  await api.get(verification()).expect(400)
+})
