@@ -173,3 +173,29 @@ test('deletion hides the event and prevents later edits', async () => {
   await add(token, id, 1).expect(404)
   await edit(token, id, { name: 'Gone' }).expect(404)
 })
+const book = (token: string, id: string, tickets: number, expectedPricePaise?: number) =>
+  request(site.app).post('/api/events/' + id + '/book').set('Authorization', token).send({ tickets, expectedPricePaise })
+const history = (token: string) => request(site.app).get('/api/bookings/me').set('Authorization', token)
+const cancel = (token: string, id: string) =>
+  request(site.app).post('/api/bookings/' + id + '/cancel').set('Authorization', token)
+async function availability(token: string, id: string) {
+  const { body } = await list(token).expect(200)
+  return body.find((e: { id: string }) => e.id === id).seatsAvailable
+}
+test('booking preserves paid totals and user history across an API restart', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  for (const count of [0, -1, 1.1]) await book(token, id, count).expect(400)
+  await book(token, id, 11).expect(409)
+  expect(await availability(token, id)).toBe(10)
+  const { body } = await book(token, id, 2).expect(201)
+  expect(body).toMatchObject({ tickets: 2, totalPaise: 24000, status: 'confirmed', event: { id, seatsAvailable: 8 } })
+  await edit(token, id, { pricePaise: 15000 }).expect(200)
+  site.app = await site.restart()
+  const login = await request(site.app).post('/api/auth/login').send(admin).expect(200)
+  const fresh = 'Bearer ' + login.body.token
+  const result = await history(fresh).expect(200)
+  expect(result.body).toContainEqual(expect.objectContaining({ id: body.id, totalPaise: 24000 }))
+  expect(await availability(fresh, id)).toBe(8)
+  await history(await member()).expect(200, [])
+})
