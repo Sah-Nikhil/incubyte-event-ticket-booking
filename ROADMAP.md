@@ -17,7 +17,8 @@ Independent work can run in parallel once the interfaces are agreed. Give each c
 
 ## [Phase 1](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/issues/1) Prove the development workflow
 
-- [ ] Confirm the [test interfaces](docs/phases/01-testing.md) and configure isolated [PostgreSQL](docs/adr/0002-postgresql.md) for integration tests.
+- [x] Confirm the [test interfaces](docs/phases/01-testing.md).
+- [ ] Configure isolated [PostgreSQL](docs/adr/0002-postgresql.md) for integration tests.
 - [ ] Verify the setup on a clean checkout. Document the actual commands for development, tests, type checking and linting.
 - [ ] Demonstrate a failing test, a passing implementation and a refactor in Git history. Verify the AI attribution and session export.
 
@@ -38,7 +39,7 @@ Independent work can run in parallel once the interfaces are agreed. Give each c
 
 ## [Phase 5](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/issues/5) Verify and submit
 
-- [ ] Check account access and hosting limits. Target Vercel for the web app and Supabase for PostgreSQL. Confirm the Express host before configuring deployment.
+- [ ] Check account access and hosting limits. Deploy the web app and Express API as separate Vercel projects. Verify the web app routes API requests to the correct deployment.
 - [ ] Check the responsive UI and capture screenshots. Run all checks and save the test report.
 - [ ] Verify the README, AI disclosures, original conversation records and commit history against the checklist.
 - [ ] Verify the chosen delivery format. Publish and smoke-test the live application. The brief makes deployment optional, so prioritize the submission deadline.

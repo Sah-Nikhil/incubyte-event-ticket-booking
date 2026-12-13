@@ -4,12 +4,15 @@ This assessment covers an application where users find events, book tickets and 
 
 ## Stack
 
-- Use a Bun workspace with `apps/api` and `apps/web`.
-- Build the REST API in `apps/api` with Node.js, TypeScript and Express. Use Supabase only to host the PostgreSQL database. Token authentication is required. The authentication strategy remains open.
+- Use a Bun workspace with `apps/api`, `apps/web` and `packages/contracts`.
+- Build the REST API in `apps/api` as a modular monolith with Node.js, TypeScript and Express. Use Supabase only to host PostgreSQL. The database access library remains undecided.
+- Implement authentication in the API. Hash passwords with Argon2id and issue JSON Web Tokens (JWTs).
 - Create admin accounts only through the seed script. Public registration creates regular users.
-- Build a responsive React single-page application in `apps/web` with TypeScript, HTML5, CSS3 and Tailwind. The choice between Vite and Next.js is open.
+- Build a responsive React single-page application in `apps/web` with TypeScript, HTML5, CSS3 and Tailwind. Use React Router Framework Mode with Vite and disable server-side rendering.
+- Keep `packages/contracts` limited to public API schemas shared by both apps. Define them in Zod and infer their TypeScript types.
+- Deploy the web app and API as separate Vercel projects.
 - The approved web libraries are shadcn/ui, React Router, TanStack Query and Motion.
-- Use Vitest to run unit and integration tests, Supertest for HTTP requests, React Testing Library for component tests and Playwright for end-to-end tests.
+- Run unit and integration tests with Vitest. Test the API over HTTP with Supertest against a real, isolated PostgreSQL database. Test screens and components with React Testing Library. Run Playwright end-to-end tests against the running application.
 - Use Bun as the package manager. Use `bun install`, `bun add`, `bun run` and `bunx`. Translate `npx` examples to `bunx`.
 - Before scaffolding, finish `grill-with-docs` with the user and record the remaining decisions.
 - Target continuous integration, deployment, accessibility checks and tests for concurrent booking requests.
@@ -20,7 +23,7 @@ Use Windows 11 PowerShell and Windows paths. No development, typecheck, lint or 
 
 - Run typecheck and lint before reporting completion. Both must pass.
 - Run the relevant tests for every behavior change and the full suite for major changes.
-- For UI changes, launch the application and verify rendering and interactions in a browser on narrow and wide screens.
+- For UI changes, launch the application and manually verify rendering and interactions in a browser on narrow and wide screens.
 - Stop development servers and background processes after verification or tell the user what is running and how to stop it.
 
 ## Structure
