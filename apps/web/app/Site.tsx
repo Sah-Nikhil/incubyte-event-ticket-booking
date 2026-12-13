@@ -1,3 +1,4 @@
+import { Events } from './Events'
 import { Auth } from './Auth'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, Route, Routes } from 'react-router'
@@ -37,7 +38,7 @@ export default function Site() {
         <Route path="/" element={<h1>Turnstile</h1>} />
         <Route path="/login" element={user ? <Navigate to="/events" replace /> : <Auth />} />
         <Route path="/register" element={user ? <Navigate to="/events" replace /> : <Auth register />} />
-        {user && <Route path="/events" element={<h1>Upcoming events</h1>} />}
+        {user && <Route path="/events" element={<Events />} />}
         <Route path="*" element={<Navigate replace to={user ? '/' : '/login'} />} />
       </Routes>
     </main>
