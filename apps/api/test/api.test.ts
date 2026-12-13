@@ -164,3 +164,12 @@ test('adding seats raises both counts by the same positive integer', async () =>
   const { body } = await add(token, id, 50).expect(200)
   expect(body).toMatchObject({ capacity: 60, seatsAvailable: 60 })
 })
+test('deletion hides the event and prevents later edits', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  await remove(token, id).expect(204)
+  const { body } = await list(token).expect(200)
+  expect(body).not.toContainEqual(expect.objectContaining({ id }))
+  await add(token, id, 1).expect(404)
+  await edit(token, id, { name: 'Gone' }).expect(404)
+})
