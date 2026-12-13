@@ -34,6 +34,12 @@ import userEvent from '@testing-library/user-event'
 
 const me = { name: 'Anu', email: 'anu@example.org', role: 'user', emailVerified: true }
 
+it('hides verification controls when the demo has no email delivery', async () => {
+  visit('/events', [{...me, emailVerified: false, verificationAvailable: false}, []])
+  expect(await screen.findByRole('heading', {name: 'Upcoming events'})).toBeTruthy()
+  expect(screen.queryByRole('button', {name: 'Resend verification email'})).toBeNull()
+})
+
 it.each(['register', 'login'])('submits %s credentials and opens discovery', async mode => {
   const user = userEvent.setup()
   const fetch = visit('/' + mode, [guest(), { user: me }, []])
