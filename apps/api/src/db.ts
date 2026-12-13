@@ -35,4 +35,4 @@ export async function migrate(db: Pool) {
   })
 }
 
-const migrations: string[] = ['001_accounts.sql', '002_revocations.sql']
+const migrations: string[] = ['001_accounts.sql', '002_revocations.sql', '003_verification.sql']

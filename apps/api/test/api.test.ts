@@ -32,3 +32,42 @@ test('login grants cookie and bearer access until logout', async () => {
   await api.post('/api/auth/logout').set('Cookie', cookie).set('Origin', 'http://localhost:5173').expect(204)
   await api.get('/api/auth/me').set('Authorization', bearer).expect(401)
 })
+test('verification links rotate on resend and work only once', async () => {
+  const api = request(site.app)
+  const email = 'verify@example.com'
+  const { body } = await api.post('/api/auth/register').send({ ...credentials, email }).expect(201)
+  const verification = () => '/api/auth/verify' + new URL(site.inbox.get(email)!).search
+  expect(site.inbox.has(email)).toBe(true)
+  const initial = verification()
+  await api.post('/api/auth/resend').auth(body.token, { type: 'bearer' }).expect(204)
+  await api.get(initial).expect(400)
+  await api.get(verification()).expect(200, { ...body.user, emailVerified: true })
+  await api.get(verification()).expect(400)
+})
+const eventInput = {
+  code: '  jaZz-1 ', name: 'Moon Jazz', category: 'Music', venue: 'Pune Hall',
+  startsAt: '2030-02-15T19:00:00+05:30', pricePaise: 12000, capacity: 10,
+}
+
+async function member() {
+  const { body } = await request(site.app).post('/api/auth/register')
+    .send({ ...credentials, email: crypto.randomUUID() + '@example.com' }).expect(201)
+  return 'Bearer ' + body.token
+}
+test('protected routes reject anonymous and invalid sessions and restrict event writes', async () => {
+  const api = request(site.app)
+  const token = await member()
+  const routes = [
+    () => api.get('/api/events'), () => api.get('/api/events/search'),
+    () => api.get('/api/bookings/me'), () => api.post('/api/events/x/book'),
+    () => api.post('/api/bookings/x/cancel'),
+    () => api.post('/api/events'), () => api.put('/api/events/x'),
+    () => api.delete('/api/events/x'), () => api.post('/api/events/x/add-seats'),
+  ]
+  for (const route of routes) {
+    await route().expect(401)
+    await route().set('Authorization', 'Bearer invalid').expect(401)
+  }
+  for (const route of routes.slice(5)) await route().set('Authorization', token).expect(403)
+  await api.post('/api/auth/register').send({ ...credentials, role: 'admin' }).expect(400)
+})
