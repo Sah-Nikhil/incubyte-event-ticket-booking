@@ -98,3 +98,30 @@ test('creation normalizes unique codes and initializes availability', async () =
   const free = await create({ ...eventInput, code: undefined, pricePaise: 0 }).expect(201)
   expect(free.body.code).toBeTruthy()
 })
+async function publish(token: string, overrides: object = {}) {
+  const { body } = await request(site.app).post('/api/events').set('Authorization', token)
+    .send({ ...eventInput, code: undefined, ...overrides }).expect(201)
+  return body.id as string
+}
+
+const list = (token: string) => request(site.app).get('/api/events').set('Authorization', token)
+test('discovery lists upcoming events and combines inclusive IST filters', async () => {
+  const token = await manager()
+  const id = await publish(token, { name: 'Mango', venue: 'Chennai beach', category: 'Sports',
+    pricePaise: 3000, capacity: 0, startsAt: '2030-01-02T18:30:00Z' })
+  await publish(token, { name: 'Mango', venue: 'Delhi', startsAt: '2030-01-01T01:00:00Z' })
+  site.setTime('2030-01-01T01:00:00Z')
+  const { body } = await list(token).expect(200)
+  site.setTime('2030-01-01T00:00:00Z')
+  expect(body[0]).toMatchObject({ id, seatsAvailable: 0 })
+  const search = async (filters: object) => {
+    const result = await request(site.app).get('/api/events/search').set('Authorization', token).query(filters).expect(200)
+    return result.body.map((row: {id:string}) => row.id)
+  }
+  const filters = { name: 'ANG', venue: 'BEac', category: 'Sports', from: '2030-01-03', to: '2030-01-03', minPrice: 3000, maxPrice: 3000 }
+  expect(await search(filters)).toEqual([id])
+  for (const invalid of [{name:'peach'}, {venue:'Delhi'}, {category:'Music'}, {to:'2030-01-02'},
+    {from:'2030-01-04'}, {maxPrice:2999}, {minPrice:3001}]) {
+    expect(await search(invalid)).not.toContain(id)
+  }
+})
