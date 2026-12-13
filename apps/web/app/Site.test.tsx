@@ -69,3 +69,23 @@ it('combines discovery filters with prices in paise and distinguishes full and c
   expect(fetch.mock.calls.at(-1)).toEqual(['/api/events/search?name=Sup&venue=Pune&maxPrice=32550'])
   expect(screen.queryByText('Manage events')).toBeNull()
 })
+
+const booking = {
+  id: 'b1', tickets: 2, status: 'confirmed', totalPaise: 65100, event: show, bookedAt: '2026-12-31T12:00:00Z',
+}
+
+it('shows both deadlines, confirms quantity at quoted price and displays the booked total', async () => {
+  const user = userEvent.setup()
+  const fetch = visit('/events', [me, [show], booking, []])
+  await user.click(await screen.findByRole('button', {name: 'Book'}))
+  expect(screen.getByText(/Booking closes.*6:30/i)).toBeTruthy()
+  expect(screen.getByText(/Cancel before.*6:00/i)).toBeTruthy()
+  await user.clear(screen.getByLabelText('Tickets'))
+  await user.type(screen.getByLabelText('Tickets'), '2')
+  expect(screen.getByText('₹651')).toBeTruthy()
+  await user.click(screen.getByRole('button', {name: 'Confirm booking'}))
+  expect(await screen.findByText('Booking confirmed')).toBeTruthy()
+  expect(fetch.mock.calls[2]).toEqual(['/api/events/e1/book', expect.objectContaining({
+    body: JSON.stringify({tickets: 2, expectedPricePaise: 32550}),
+  })])
+})
