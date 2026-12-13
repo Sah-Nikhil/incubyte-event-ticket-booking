@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import type { User } from '@turnstile/contracts'
@@ -7,6 +9,7 @@ import { request } from './http'
 export function Auth({ register = false }: { register?: boolean }) {
   const client = useQueryClient()
   const navigate = useNavigate()
+  const [visible, show] = useState(false)
   const title = register ? 'Create account' : 'Log in'
   const login = useMutation({
     mutationFn: (form: FormData) => {
@@ -29,8 +32,14 @@ export function Auth({ register = false }: { register?: boolean }) {
       <h1 className="text-4xl">{title}</h1>
       {register && <label>Name (optional)<input name="name" autoComplete="name" maxLength={100} /></label>}
       <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-      <label>Password<input name="password" type="password" minLength={register ? 8 : 1} maxLength={128}
+      <div className="relative">
+        <label>Password<input className="pr-14" name="password" type={visible ? 'text' : 'password'} minLength={register ? 8 : 1} maxLength={128}
         placeholder={register ? 'At least 8 characters' : ''} autoComplete={register ? 'new-password' : 'current-password'} required /></label>
+        <Button type="button" size="sm" variant="ghost" className="absolute bottom-1 right-1"
+          aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => show(!visible)}>
+          {visible ? <EyeOff /> : <Eye />}
+        </Button>
+      </div>
       {login.error && <p role="alert">{login.error.message}</p>}
       <Button disabled={login.isPending}>{login.isPending ? 'Please wait…' : title}</Button>
       <p>{register ? 'Already a member?' : 'New to Turnstile?'}{' '}
