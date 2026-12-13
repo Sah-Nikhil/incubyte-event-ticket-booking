@@ -88,3 +88,13 @@ test('provisioning an admin is repeatable and never promotes registered users', 
   const { body } = await request(site.app).post('/api/auth/login').send(account).expect(200)
   expect(body.user.role).toBe('user')
 })
+test('creation normalizes unique codes and initializes availability', async () => {
+  const token = await manager()
+  const create = (data: object) => request(site.app).post('/api/events').set('Authorization', token).send(data)
+  const { body } = await create(eventInput).expect(201)
+  expect(body).toMatchObject({ code: 'JAZZ-1', seatsAvailable: 10, basePricePaise: 12000 })
+  await create({ ...eventInput, code: 'JAZZ-1' }).expect(409)
+  await create({ ...eventInput, code: 'past', startsAt: '2029-12-30T00:00:00Z' }).expect(400)
+  const free = await create({ ...eventInput, code: undefined, pricePaise: 0 }).expect(201)
+  expect(free.body.code).toBeTruthy()
+})
