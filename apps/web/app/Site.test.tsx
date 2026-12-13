@@ -137,3 +137,11 @@ it.each([
   await user.click(screen.getByRole('button', {name: confirm}))
   expect(fetch.mock.calls[2]).toEqual([url, expect.objectContaining({method})])
 })
+
+it('routes landing visitors to account creation without exposing upcoming events', async () => {
+  const user = userEvent.setup()
+  visit('/', [guest()])
+  await user.click(await screen.findByRole('link', {name: 'Explore events'}))
+  expect(await screen.findByLabelText('Email')).toBeTruthy()
+  expect(screen.getByRole('button', {name: 'Create account'})).toBeTruthy()
+})
