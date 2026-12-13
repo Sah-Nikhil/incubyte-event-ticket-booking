@@ -212,3 +212,27 @@ test('cancellation is owner only and restores seats exactly once', async () => {
   const records = await history(token).expect(200)
   expect(records.body).toMatchObject([{ id: body.id, status: 'cancelled', tickets: 3 }])
 })
+test('cutoffs close cancellation one hour and booking thirty minutes before the start', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  const other = await publish(token)
+  const early = await book(token, id, 2).expect(201)
+  const late = await book(token, other, 2).expect(201)
+  try {
+    site.setTime('2030-02-15T17:59:59+05:30')
+    await cancel(token, early.body.id).expect(200)
+    site.setTime('2030-02-15T18:00:00+05:30')
+    await cancel(token, late.body.id).expect(409)
+    expect(await availability(token, other)).toBe(8)
+    site.setTime('2030-02-15T18:29:59+05:30')
+    await book(token, id, 1).expect(201)
+    site.setTime('2030-02-15T18:30:00+05:30')
+    await book(token, other, 1).expect(409)
+    expect(await availability(token, other)).toBe(8)
+    site.setTime('2030-02-15T19:00:01+05:30')
+    await book(token, id, 1).expect(409)
+    await cancel(token, late.body.id).expect(409)
+  } finally {
+    site.setTime('2030-01-01T00:00:00Z')
+  }
+})
