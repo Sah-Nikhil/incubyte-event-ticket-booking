@@ -9,7 +9,7 @@
     "seed": "node --env-file-if-exists=.env --import tsx src/seed.ts",
     "test": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit"
+    "build": "tsc --noEmit && bun build src/runtime.ts --outdir dist --target node --format esm --external express --external pg --external argon2 --external jsonwebtoken --external cookie --external zod"
   },
   "dependencies": {
     "@turnstile/contracts": "workspace:*",
