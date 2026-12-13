@@ -145,3 +145,46 @@ it('routes landing visitors to account creation without exposing upcoming events
   expect(await screen.findByLabelText('Email')).toBeTruthy()
   expect(screen.getByRole('button', {name: 'Create account'})).toBeTruthy()
 })
+
+it('handles verification links without requiring an existing session', async () => {
+  const fetch = visit('/verify?token=hello', [guest(), me])
+  expect(await screen.findByText('Email verified')).toBeTruthy()
+  expect(fetch.mock.calls.at(-1)).toEqual(['/api/auth/verify?token=hello'])
+})
+
+it('lets an unverified user resend a verification link', async () => {
+  const user = userEvent.setup()
+  const fetch = visit('/events', [{...me, emailVerified:false}, [], new Response(null, {status:204})])
+  await user.click(await screen.findByRole('button', { name: 'Resend verification email' }))
+  expect(await screen.findByText(/New link sent/)).toBeTruthy()
+  expect(fetch.mock.calls[2]).toEqual(['/api/auth/resend', expect.objectContaining({method:'POST'})])
+})
+
+it('requires fresh confirmation of a revised dynamic price', async () => {
+  const user = userEvent.setup()
+  const fetch = visit('/events', [me, [show], Response.json({
+    code:'PRICE_CHANGED', message:'Price changed.', pricePaise: 38000,
+  }, {status:409}), [show], {...booking, tickets:1, totalPaise:38000}, [show]])
+  await user.click(await screen.findByRole('button', {name: 'Book'}))
+  const confirm = screen.getByRole('button', {name:'Confirm booking'})
+  await user.click(confirm)
+  expect(await screen.findByText('₹380')).toBeTruthy()
+  expect(screen.getByRole('alert').textContent).toMatch(/review/i)
+  await user.click(confirm)
+  expect(await screen.findByText('Booking confirmed')).toBeTruthy()
+  expect(fetch.mock.calls[4]).toEqual(['/api/events/e1/book', expect.objectContaining({
+    body: JSON.stringify({tickets: 1, expectedPricePaise: 38000}),
+  })])
+})
+
+it('toggles password visibility without clearing the entered value', async () => {
+  const user = userEvent.setup()
+  visit('/login', [guest()])
+  const input = await screen.findByLabelText<HTMLInputElement>('Password')
+  await user.type(input, 'demo')
+  await user.click(screen.getByRole('button', {name:'Show password'}))
+  expect(input.type).toBe('text')
+  await user.click(screen.getByRole('button', {name:'Hide password'}))
+  expect(input.type).toBe('password')
+  expect(input.value).toBe('demo')
+})

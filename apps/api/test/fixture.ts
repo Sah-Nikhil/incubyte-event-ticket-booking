@@ -21,20 +21,28 @@ export async function fixture() {
   let clock = new Date('2030-01-01T00:00:00Z')
   const inbox = new Map<string, string>()
   const options = {
+    db,
+    requireVerification: false,
     secret: randomUUID(),
     origin: 'http://localhost:5173',
     now: () => clock,
     async sendVerification(email: string, link: string) { inbox.set(email, link) },
   }
   return {
-    app: createApp({ db, ...options }),
-    db,
+    app: createApp(options),
+    peer() {
+      const peer = connect()
+      return { app: createApp({ ...options, db: peer }), close: () => peer.end() }
+    },
+    get db() { return db },
     inbox,
+    options,
     setTime(iso: string) { clock = new Date(iso) },
     async restart() {
       await db.end()
       db = connect()
-      return createApp({ db, ...options })
+      options.db = db
+      return createApp(options)
     },
     close: () => db.end(),
   }

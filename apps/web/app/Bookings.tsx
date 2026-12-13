@@ -2,19 +2,23 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Event, Booking } from '@turnstile/contracts'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { request } from './http'
+import { PriceChanged, request } from './http'
 import { Button } from './button'
 import { Modal } from './Modal'
 import { closes, date, money, useClock } from './format'
 import Ticket from './Ticket'
 
 export function Checkout({ event, close }: { event: Event, close: () => void }) {
+  const [pricePaise, setPrice] = useState(event.pricePaise)
   const [quantity, setQuantity] = useState('1')
   const now = useClock()
   const client = useQueryClient()
   const tickets = Number(quantity)
   const book = useMutation({
-    mutationFn: () => request<Booking>('/events/' + event.id + '/book', {tickets, expectedPricePaise: event.pricePaise}),
+    mutationFn: () => request<Booking>('/events/' + event.id + '/book', {tickets, expectedPricePaise: pricePaise}),
+    onError: error => {
+      if (error instanceof PriceChanged) setPrice(error.pricePaise)
+    },
     onSettled: () => {
       void client.invalidateQueries({ queryKey: ['events'] })
       void client.invalidateQueries({ queryKey: ['bookings'] })
@@ -41,9 +45,9 @@ export function Checkout({ event, close }: { event: Event, close: () => void }) 
       </div>
       <label>Tickets<input type="number" min="1" max={event.seatsAvailable} required value={quantity}
         disabled={book.isPending} onChange={e => setQuantity(e.target.value)} /></label>
-      <p>{event.seatsAvailable} seats available · {money(event.pricePaise)} each{event.dynamicPricing ? ' (dynamic price)' : ''}</p>
-      <p className="flex justify-between text-xl">Total price <strong>{money(tickets * event.pricePaise)}</strong></p>
-      {book.error && <p role="alert">{book.error.message} Close and reopen this event to see the latest price and availability.</p>}
+      <p>{event.seatsAvailable} seats available · {money(pricePaise)} each{event.dynamicPricing ? ' (dynamic price)' : ''}</p>
+      <p className="flex justify-between text-xl">Total price <strong>{money(tickets * pricePaise)}</strong></p>
+      {book.error && <p role="alert">{book.error.message}</p>}
       <Button disabled={closed || book.isPending}>{closed ? 'Booking closed' : book.isPending ? 'Booking…' : 'Confirm booking'}</Button>
     </form>}
   </Modal>

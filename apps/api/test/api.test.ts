@@ -173,3 +173,148 @@ test('deletion hides the event and prevents later edits', async () => {
   await add(token, id, 1).expect(404)
   await edit(token, id, { name: 'Gone' }).expect(404)
 })
+const book = (token: string, id: string, tickets: number, expectedPricePaise?: number) =>
+  request(site.app).post('/api/events/' + id + '/book').set('Authorization', token).send({ tickets, expectedPricePaise })
+const history = (token: string) => request(site.app).get('/api/bookings/me').set('Authorization', token)
+const cancel = (token: string, id: string) =>
+  request(site.app).post('/api/bookings/' + id + '/cancel').set('Authorization', token)
+async function availability(token: string, id: string) {
+  const { body } = await list(token).expect(200)
+  return body.find((e: { id: string }) => e.id === id).seatsAvailable
+}
+test('booking preserves paid totals and user history across an API restart', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  for (const count of [0, -1, 1.1]) await book(token, id, count).expect(400)
+  await book(token, id, 11).expect(409)
+  expect(await availability(token, id)).toBe(10)
+  const { body } = await book(token, id, 2).expect(201)
+  expect(body).toMatchObject({ tickets: 2, totalPaise: 24000, status: 'confirmed', event: { id, seatsAvailable: 8 } })
+  await edit(token, id, { pricePaise: 15000 }).expect(200)
+  site.app = await site.restart()
+  const login = await request(site.app).post('/api/auth/login').send(admin).expect(200)
+  const fresh = 'Bearer ' + login.body.token
+  const result = await history(fresh).expect(200)
+  expect(result.body).toContainEqual(expect.objectContaining({ id: body.id, totalPaise: 24000 }))
+  expect(await availability(fresh, id)).toBe(8)
+  await history(await member()).expect(200, [])
+})
+test('cancellation is owner only and restores seats exactly once', async () => {
+  const adminToken = await manager()
+  const token = await member()
+  const id = await publish(adminToken)
+  const { body } = await book(token, id, 3).expect(201)
+  await cancel(adminToken, body.id).expect(403)
+  expect(await availability(token, id)).toBe(7)
+  const responses = await Promise.all([cancel(token, body.id), cancel(token, body.id)])
+  expect(responses.map(r => r.status).sort()).toEqual([200, 409])
+  expect(await availability(token, id)).toBe(10)
+  const records = await history(token).expect(200)
+  expect(records.body).toMatchObject([{ id: body.id, status: 'cancelled', tickets: 3 }])
+})
+test('cutoffs close cancellation one hour and booking thirty minutes before the start', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  const other = await publish(token)
+  const early = await book(token, id, 2).expect(201)
+  const late = await book(token, other, 2).expect(201)
+  try {
+    site.setTime('2030-02-15T17:59:59+05:30')
+    await cancel(token, early.body.id).expect(200)
+    site.setTime('2030-02-15T18:00:00+05:30')
+    await cancel(token, late.body.id).expect(409)
+    expect(await availability(token, other)).toBe(8)
+    site.setTime('2030-02-15T18:29:59+05:30')
+    await book(token, id, 1).expect(201)
+    site.setTime('2030-02-15T18:30:00+05:30')
+    await book(token, other, 1).expect(409)
+    expect(await availability(token, other)).toBe(8)
+    site.setTime('2030-02-15T19:00:01+05:30')
+    await book(token, id, 1).expect(409)
+    await cancel(token, late.body.id).expect(409)
+  } finally {
+    site.setTime('2030-01-01T00:00:00Z')
+  }
+})
+test('confirmed bookings prevent moving or deleting an event', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  const purchase = await book(token, id, 1).expect(201)
+  await edit(token, id, { venue: 'Other' }).expect(409)
+  await edit(token, id, { startsAt: '2030-02-16T12:00:00Z' }).expect(409)
+  await edit(token, id, { venue: eventInput.venue, startsAt: eventInput.startsAt, pricePaise: 12345 }).expect(200)
+  await remove(token, id).expect(409)
+  await cancel(token, purchase.body.id).expect(200)
+  await remove(token, id).expect(204)
+  const { body } = await history(token).expect(200)
+  expect(body).toContainEqual(expect.objectContaining({ id: purchase.body.id, status: 'cancelled' }))
+})
+test('dynamic pricing recalculates at each threshold and rejects stale quotes', async () => {
+  const token = await manager()
+  const id = await publish(token, { dynamicPricing: true, pricePaise: 1001, capacity: 20 })
+  const first = await book(token, id, 10, 1001).expect(201)
+  expect(first.body).toMatchObject({ totalPaise: 10010, event: { pricePaise: 1101 } })
+  const stale = await book(token, id, 1, 1001).expect(409)
+  expect(stale.body).toMatchObject({ code: 'PRICE_CHANGED', pricePaise: 1101 })
+  expect(await availability(token, id)).toBe(10)
+  const second = await book(token, id, 5, 1101).expect(201)
+  expect(second.body.event.pricePaise).toBe(1251)
+  const third = await book(token, id, 3, 1251).expect(201)
+  expect(third.body.event.pricePaise).toBe(1502)
+  const reversed = await cancel(token, first.body.id).expect(200)
+  expect(reversed.body.event.pricePaise).toBe(1001)
+})
+test('verified email is required for bookings when enabled', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  const api = request(site.app)
+  const email = 'gate@example.com'
+  const { body } = await api.post('/api/auth/register').send({ ...credentials, email }).expect(201)
+  const bearer = 'Bearer ' + body.token
+  site.options.requireVerification = true
+  try {
+    const denied = await book(bearer, id, 1).expect(403)
+    expect(denied.body.code).toBe('EMAIL_UNVERIFIED')
+    await api.get('/api/auth/verify' + new URL(site.inbox.get(email)!).search).expect(200)
+    await book(bearer, id, 1).expect(201)
+  } finally {
+    site.options.requireVerification = false
+  }
+})
+test('throttling limits failed sign-ins and verification resends independently', async () => {
+  const api = request(site.app)
+  const email = 'throttle@example.com'
+  const { body } = await api.post('/api/auth/register').send({ ...credentials, email }).expect(201)
+  const attempt = () => api.post('/api/auth/login').send({ email, password: 'incorrect' })
+  for (let i = 0; i < 5; i++) await attempt().expect(401)
+  await attempt().expect(429)
+  const resend = () => api.post('/api/auth/resend').auth(body.token, { type: 'bearer' })
+  await resend().expect(204)
+  await resend().expect(429)
+  try {
+    site.setTime('2030-01-01T00:01:01Z')
+    await resend().expect(204)
+    await api.post('/api/auth/login').send({ ...credentials, email }).expect(200)
+  } finally {
+    site.setTime('2030-01-01T00:00:00Z')
+  }
+})
+test('simultaneous buyers on independent connections cannot both claim the last seat', async () => {
+  const id = await publish(await manager(), { capacity: 1 })
+  const tokens = await Promise.all([member(), member()])
+  const peer = site.peer()
+  try {
+    const responses = await Promise.all([site.app, peer.app].map((app, i) =>
+      request(app).post('/api/events/' + id + '/book').set('Authorization', tokens[i]).send({ tickets: 1 })))
+    expect(responses.map(r => r.status).sort()).toEqual([201, 409])
+    expect(responses.find(r => r.status === 409)?.body.code).toBe('INSUFFICIENT_SEATS')
+    expect(await availability(tokens[0], id)).toBe(0)
+    for (const [i, token] of tokens.entries()) {
+      const { body } = await history(token).expect(200)
+      if (responses[i].status === 201) expect(body).toMatchObject([{ event: { id }, tickets: 1 }])
+      else expect(body).toEqual([])
+    }
+  } finally {
+    await peer.close()
+  }
+})
