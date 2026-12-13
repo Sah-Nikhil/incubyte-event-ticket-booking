@@ -30,6 +30,10 @@ export async function fixture() {
   }
   return {
     app: createApp(options),
+    peer() {
+      const peer = connect()
+      return { app: createApp({ ...options, db: peer }), close: () => peer.end() }
+    },
     get db() { return db },
     inbox,
     options,

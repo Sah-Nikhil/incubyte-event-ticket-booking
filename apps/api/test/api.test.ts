@@ -299,3 +299,22 @@ test('throttling limits failed sign-ins and verification resends independently',
     site.setTime('2030-01-01T00:00:00Z')
   }
 })
+test('simultaneous buyers on independent connections cannot both claim the last seat', async () => {
+  const id = await publish(await manager(), { capacity: 1 })
+  const tokens = await Promise.all([member(), member()])
+  const peer = site.peer()
+  try {
+    const responses = await Promise.all([site.app, peer.app].map((app, i) =>
+      request(app).post('/api/events/' + id + '/book').set('Authorization', tokens[i]).send({ tickets: 1 })))
+    expect(responses.map(r => r.status).sort()).toEqual([201, 409])
+    expect(responses.find(r => r.status === 409)?.body.code).toBe('INSUFFICIENT_SEATS')
+    expect(await availability(tokens[0], id)).toBe(0)
+    for (const [i, token] of tokens.entries()) {
+      const { body } = await history(token).expect(200)
+      if (responses[i].status === 201) expect(body).toMatchObject([{ event: { id }, tickets: 1 }])
+      else expect(body).toEqual([])
+    }
+  } finally {
+    await peer.close()
+  }
+})
