@@ -20,6 +20,10 @@ export function bookings({ db, now }: Options) {
       )
       const event = rows[0]
       if (!event) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
+      const bookedAt = now()
+      if (new Date(event.startsAt).getTime() - bookedAt.getTime() <= 30 * 60_000) {
+        throw new Problem(409, 'BOOKING_CLOSED', 'Booking closes 30 minutes before the event.')
+      }
       if (tickets > event.seatsAvailable) {
         throw new Problem(409, 'INSUFFICIENT_SEATS', 'There are not enough seats available.')
       }
@@ -29,7 +33,7 @@ export function bookings({ db, now }: Options) {
       const inserted = await client.query(
         `INSERT INTO bookings(user_id,event_id,tickets,unit_price_paise,booked_at)
          VALUES ($1,$2,$3,$4,$5) RETURNING ${bookingFields}`,
-        [res.locals.user.id, id, tickets, event.pricePaise, now()],
+        [res.locals.user.id, id, tickets, event.pricePaise, bookedAt],
       )
       const updated = await client.query(
         `UPDATE events SET seats_available=seats_available-$2 WHERE id=$1 RETURNING ${eventFields}`, [id, tickets],
@@ -59,6 +63,9 @@ export function bookings({ db, now }: Options) {
       if (!booking) throw new Problem(404, 'BOOKING_NOT_FOUND', 'Booking not found.')
       if (booking.user_id !== res.locals.user.id) throw new Problem(403, 'NOT_OWNER', 'Only the owner can cancel.')
       if (booking.status !== 'confirmed') throw new Problem(409, 'ALREADY_CANCELLED', 'Booking already cancelled.')
+      if (booking.starts_at.getTime() - now().getTime() <= 60 * 60_000) {
+        throw new Problem(409, 'CANCELLATION_CLOSED', 'Cancellation closes one hour before the event.')
+      }
       const updated = await client.query(
         `UPDATE bookings SET status='cancelled' WHERE id=$1 RETURNING ${bookingFields}`, [id],
       )
