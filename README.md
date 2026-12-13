@@ -65,6 +65,12 @@ The [implementation plan](IMPLEMENTATION_PLAN.md) explains the separate React cl
 
 Create two Vercel projects with roots `apps/api` and `apps/web`. Allow each build to include workspace files outside its root. Use Node.js 24. Set the web project's `API_URL` to the HTTPS origin of the API deployment. Its rewrite forwards `/api/*` and falls back to the SPA for page URLs.
 
+Vercel's default Bun 1.3.14 could not read the workspace lockfile. Use this install command in both projects. The guard avoids installing twice when Vercel compiles the web configuration.
+
+```sh
+cd ../.. && (test -x node_modules/.bin/eslint || bunx --package bun@1.4.5 bun install --frozen-lockfile)
+```
+
 Set `WEB_ORIGIN` on the API to the exact HTTPS origin of the web project. Set a fresh `JWT_SECRET`, a Resend API key in `RESEND_API_KEY`, a verified sender in `EMAIL_FROM` and a Supabase transaction pooler URL in `DATABASE_URL`. Keep all four on the server. Run migrations against the same database using a direct or session connection before routing traffic. Use the seed command with private admin credentials for a demo deployment. It also creates example events.
 
 ## My AI Usage
