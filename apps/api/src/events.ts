@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto'
 import { z } from 'zod'
 import { categories } from '@turnstile/contracts'
 import { Router } from 'express'
-import { createEventSchema, type Event } from '@turnstile/contracts'
+import { updateEventSchema, createEventSchema, type Event } from '@turnstile/contracts'
 import type { Options } from './app.ts'
 import { Problem } from './http.ts'
 
@@ -61,6 +61,20 @@ export function events({ db, now }: Options) {
         q.from, q.to, q.minPrice ?? 0, q.maxPrice ?? Number.MAX_SAFE_INTEGER],
     )
     res.json(rows)
+  })
+  router.put('/:id', async (req, res) => {
+    const id = z.uuid().parse(req.params.id)
+    const data = updateEventSchema.parse(req.body)
+    if (data.startsAt) future(data.startsAt, now())
+    const { rows } = await db.query(
+      `UPDATE events SET code=coalesce($2,code), name=coalesce($3,name), venue=coalesce($4,venue),
+       category=coalesce($5,category), starts_at=coalesce($6,starts_at), base_price_paise=coalesce($7,base_price_paise),
+       description=coalesce($8,description), image_url=coalesce($9,image_url), dynamic_pricing=coalesce($10,dynamic_pricing)
+       WHERE id=$1 RETURNING ${eventFields}`,
+      [id,data.code,data.name,data.venue,data.category,data.startsAt,data.pricePaise,data.description,data.imageUrl,data.dynamicPricing],
+    )
+    if (!rows[0]) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
+    res.json(rows[0])
   })
   return router
 }
