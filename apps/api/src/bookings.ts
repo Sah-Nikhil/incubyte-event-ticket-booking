@@ -13,7 +13,7 @@ export function bookings({ db, now }: Options) {
 
   router.post('/events/:id/book', async (req, res) => {
     const id = z.uuid().parse(req.params.id)
-    const { tickets } = bookSchema.parse(req.body)
+    const { tickets, expectedPricePaise } = bookSchema.parse(req.body)
     const result = await transaction(db, async client => {
       const { rows } = await client.query<Event>(
         `SELECT ${eventFields} FROM events WHERE id=$1 AND deleted_at IS NULL FOR UPDATE`, [id],
@@ -26,6 +26,9 @@ export function bookings({ db, now }: Options) {
       }
       if (tickets > event.seatsAvailable) {
         throw new Problem(409, 'INSUFFICIENT_SEATS', 'There are not enough seats available.')
+      }
+      if (expectedPricePaise !== undefined && expectedPricePaise !== event.pricePaise) {
+        throw new Problem(409, 'PRICE_CHANGED', 'Review the updated ticket price before booking.', event.pricePaise)
       }
       if (!Number.isSafeInteger(event.pricePaise * tickets)) {
         throw new Problem(400, 'TOTAL_TOO_LARGE', 'Reduce the ticket quantity.')

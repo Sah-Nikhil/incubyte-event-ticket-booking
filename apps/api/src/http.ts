@@ -2,14 +2,14 @@ import type { ErrorRequestHandler } from 'express'
 import { ZodError } from 'zod'
 
 export class Problem extends Error {
-  constructor(public status: number, public code: string, message: string) {
+  constructor(public status: number, public code: string, message: string, public pricePaise?: number) {
     super(message)
   }
 }
 
 export const errors: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof Problem) {
-    res.status(error.status).json({ code: error.code, message: error.message })
+    res.status(error.status).json({ code: error.code, message: error.message, pricePaise: error.pricePaise })
   } else if (error instanceof ZodError) {
     const issue = error.issues[0]
     res.status(400).json({ code: 'INVALID_INPUT', message: [issue.path.join('.'), issue.message].filter(Boolean).join(': ') })

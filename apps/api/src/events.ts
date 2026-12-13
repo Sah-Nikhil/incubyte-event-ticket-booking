@@ -8,7 +8,12 @@ import { Problem } from './http.ts'
 
 export const eventFields = `id,code,name,venue,category,description,capacity,starts_at AS "startsAt",
   image_url AS "imageUrl", dynamic_pricing AS "dynamicPricing", seats_available AS "seatsAvailable",
-  base_price_paise AS "basePricePaise", base_price_paise AS "pricePaise"`
+  base_price_paise AS "basePricePaise", round(base_price_paise * CASE
+    WHEN NOT dynamic_pricing OR capacity=0 THEN 1
+    WHEN seats_available <= capacity * 0.10 THEN 1.50
+    WHEN seats_available <= capacity * 0.25 THEN 1.25
+    WHEN seats_available <= capacity * 0.50 THEN 1.10
+    ELSE 1 END)::integer AS "pricePaise"`
 
 function generateCode() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
