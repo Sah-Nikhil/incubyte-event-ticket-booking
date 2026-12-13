@@ -5,7 +5,7 @@ The page references follow Incubyte's Event Ticket Booking System kata. Each che
 ## Before the first commit, pages 2 to 4
 
 - [x] Start a fresh repository after receiving the assessment. Check the first commit date. Reusing an earlier kata disqualifies the submission. Write original code.
-- [ ] Preserve every assessment conversation, including planning and delegated sessions. Put original exports in `prompts/` at the repository root or provide public share links. If a tool cannot save or export history, paste the complete conversation and name the tool. Never summarize, convert or edit exports. Only credentials, personal information and local paths may be redacted. Check for sensitive data before sharing.
+- [x] Preserve every assessment conversation, including planning and delegated sessions. Put original exports in `prompts/` at the repository root or provide public share links. If a tool cannot save or export history, paste the complete conversation and name the tool. Never summarize, convert or edit exports. Only credentials, personal information and local paths may be redacted. Check for sensitive data before sharing.
 - [x] For every AI-assisted commit, describe the assistance accurately. End the commit message with two blank lines followed by `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>`. Substitute the tool name. Include assistance with setup, tests, debugging and boilerplate.
 - [ ] Write a failing test before each behavior. Confirm why it fails, implement the smallest fix, then refactor with passing tests. Preserve the sequence in frequent, descriptive commits, especially for backend logic. Keep the history through submission.
 - [ ] Aim for high coverage with meaningful cases. Review names, comments, responsibilities and dependencies against SOLID. The brief specifies no coverage percentage.
@@ -43,6 +43,6 @@ The page references follow Incubyte's Event Ticket Booking System kata. Each che
 
 - [x] Explain the project in the README. Verify local setup and run instructions for both applications on a clean checkout. Include screenshots of the finished application in use.
 - [x] Write the exact heading `My AI Usage` in the README. Identify each tool, describe specific uses and reflect on the impact on your workflow. Prepare to explain these decisions in the interview.
-- [ ] Include a test report with actual suite results. Check the history, AI trailers and complete conversation records.
+- [x] Include a test report with actual suite results. Check the history, AI trailers and complete conversation records.
 - [ ] Submit a public GitHub repository link or a Git bundle. For a bundle, commit all intended files, then run `git bundle create <your-full-name>.bundle --all` and `git bundle verify <your-full-name>.bundle` at the root with your name substituted. Confirm verification succeeds. The PDF supplies only an upload placeholder.
 - [x] Optionally include a live deployment link for extra credit.
