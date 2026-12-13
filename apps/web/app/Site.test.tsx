@@ -176,3 +176,15 @@ it('requires fresh confirmation of a revised dynamic price', async () => {
     body: JSON.stringify({tickets: 1, expectedPricePaise: 38000}),
   })])
 })
+
+it('toggles password visibility without clearing the entered value', async () => {
+  const user = userEvent.setup()
+  visit('/login', [guest()])
+  const input = await screen.findByLabelText<HTMLInputElement>('Password')
+  await user.type(input, 'demo')
+  await user.click(screen.getByRole('button', {name:'Show password'}))
+  expect(input.type).toBe('text')
+  await user.click(screen.getByRole('button', {name:'Hide password'}))
+  expect(input.type).toBe('password')
+  expect(input.value).toBe('demo')
+})
