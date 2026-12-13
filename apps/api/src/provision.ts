@@ -1,6 +1,8 @@
+import { randomBytes } from 'node:crypto'
 import argon2 from 'argon2'
 import type { Pool } from 'pg'
 import { registerSchema } from '@turnstile/contracts'
+import { transaction } from './db.ts'
 
 export async function provision(db: Pool, address: string, password: string) {
   const { email } = registerSchema.parse({ email: address, password })
@@ -16,7 +18,7 @@ export async function provision(db: Pool, address: string, password: string) {
 const programme = [
   ['Midnight Frequencies', 'Music', 'Mehboob Studios, Mumbai', 1499, 220, 20, 'An evening of live synths and analogue drum machines.'],
   ['The Sunday Roast', 'Comedy', 'The Habitat, Mumbai', 499, 3, 19, 'Six comics trade stories about the city and its people.'],
-  ['Monsoon League Final', 'Sports', 'Kanteerava Stadium, Bengaluru', 799, 0, 17, 'Cheer from the east stand as the final two clubs compete for the cup.'],
+  ['Monsoon League Final', 'Sports', 'Kanteerava Stadium, Bengaluru', 799, 120, 17, 'Cheer from the east stand as the final two clubs compete for the cup.'],
   ['Ink and Indigo', 'Workshops', 'Jawahar Kala Kendra, Jaipur', 1200, 18, 10, 'Carve a block and print a cotton scarf. Materials included.'],
   ['Letters from Home', 'Theatre', 'Prithvi Theatre, Mumbai', 650, 95, 18, 'A bilingual play about two sisters and a box of letters.'],
   ['Design Assembly', 'Conferences', 'India Habitat Centre, Delhi', 2500, 340, 9, 'A day of talks on inclusive design and public spaces.'],
@@ -36,14 +38,50 @@ const programme = [
   ['Strings of the Desert', 'Music', 'Mehrangarh Fort, Jodhpur', 2250, 160, 19, 'An intimate folk concert in the fort courtyard.'],
 ] as const
 
+// Events that start sold out. Their seats are taken by real confirmed bookings, so
+// capacity minus confirmed tickets always equals the seats available.
+const soldOut = new Set(['IND-103'])
+// Ticket counts of the seeded bookings that fill a sold-out event, oldest first.
+function crowd(capacity: number) {
+  const first = Math.ceil(capacity / 2)
+  const second = Math.ceil((capacity - first) / 2)
+  return [first, second, capacity - first - second].filter(tickets => tickets > 0)
+}
+
+// The account that holds the seeded bookings. Its password is random and never stored,
+// so nobody can sign in as it.
+async function audience(db: Pick<Pool, 'query'>) {
+  const hash = await argon2.hash(randomBytes(32).toString('hex'), { type: argon2.argon2id })
+  await db.query(
+    `INSERT INTO accounts(email, name, password_hash, role, email_verified)
+     VALUES ('audience@turnstile.test', 'Seeded audience', $1, 'user', true) ON CONFLICT (email) DO NOTHING`, [hash],
+  )
+  const { rows } = await db.query(`SELECT id FROM accounts WHERE email = 'audience@turnstile.test'`)
+  return rows[0].id as string
+}
+
 export async function seedEvents(db: Pool, now: Date) {
   for (const [index, [name, category, venue, price, seats, hour, description]] of programme.entries()) {
+    const code = 'IND-' + (index + 101)
+    const sold = soldOut.has(code)
     const startsAt = new Date(now.getTime() + (2 + index * 2) * 86400_000)
     startsAt.setUTCHours(hour - 6, 30, 0, 0)
-    await db.query(
-      `INSERT INTO events(code,name,category,venue,base_price_paise,capacity,seats_available,starts_at,description)
-       VALUES ($1,$2,$3,$4,$5,$6,$6,$7,$8) ON CONFLICT (code) DO NOTHING`,
-      ['IND-' + (index + 101), name, category, venue, price * 100, seats, startsAt, description],
-    )
+    await transaction(db, async client => {
+      const created = await client.query(
+        `INSERT INTO events(code,name,category,venue,base_price_paise,capacity,seats_available,starts_at,description)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (code) DO NOTHING RETURNING id`,
+        [code, name, category, venue, price * 100, seats, sold ? 0 : seats, startsAt, description],
+      )
+      // Book a sold-out event only when this run created it, so reseeding never double-books.
+      if (!sold || !created.rowCount) return
+      const user = await audience(client)
+      for (const [order, tickets] of crowd(seats).entries()) {
+        await client.query(
+          `INSERT INTO bookings(user_id, event_id, tickets, unit_price_paise, booked_at)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [user, created.rows[0].id, tickets, price * 100, new Date(now.getTime() - (3 - order) * 86400_000)],
+        )
+      }
+    })
   }
 }
