@@ -95,9 +95,14 @@ export function events({ db, now }: Options) {
     const { seats } = addSeatsSchema.parse(req.body)
     const { rows } = await db.query(
       `UPDATE events SET capacity=capacity+$2, seats_available=seats_available+$2
-       WHERE id=$1 AND deleted_at IS NULL RETURNING ${eventFields}`, [id, seats],
+       WHERE id=$1 AND deleted_at IS NULL AND capacity <= 2147483647 - $2
+       RETURNING ${eventFields}`, [id, seats],
     )
-    if (!rows[0]) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
+    if (!rows[0]) {
+      const event = await db.query('SELECT FROM events WHERE id=$1 AND deleted_at IS NULL', [id])
+      if (!event.rowCount) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
+      throw new Problem(400, 'CAPACITY_LIMIT', 'The resulting capacity exceeds 2,147,483,647 seats.')
+    }
     res.json(rows[0])
   })
   router.delete('/:id', async (req, res) => {
