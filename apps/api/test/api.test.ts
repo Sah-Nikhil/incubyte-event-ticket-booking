@@ -1,3 +1,4 @@
+import { createApp } from '../src/app.ts'
 import { provision, seedEvents } from '../src/provision.ts'
 import request from 'supertest'
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -32,6 +33,18 @@ test('login grants cookie and bearer access until logout', async () => {
   await api.post('/api/auth/logout').set('Cookie', cookie).set('Origin', 'https://untrusted.example').expect(403)
   await api.post('/api/auth/logout').set('Cookie', cookie).set('Origin', 'http://localhost:5173').expect(204)
   await api.get('/api/auth/me').set('Authorization', bearer).expect(401)
+})
+test('demo registration needs no sender and reports verification as unavailable', async () => {
+  const demo = request(createApp({ ...site.options, emailDisabled: true, requireVerification: false }))
+  const email = 'demo-guest@example.test'
+  const { body } = await demo.post('/api/auth/register').send({ ...credentials, email }).expect(201)
+  expect(body.user).toMatchObject({ emailVerified: false, verificationAvailable: false })
+  expect(site.inbox.has(email)).toBe(false)
+  const session = await demo.get('/api/auth/me').auth(body.token, {type: 'bearer'}).expect(200)
+  expect(session.body.verificationAvailable).toBe(false)
+  await demo.post('/api/auth/resend').auth(body.token, {type:'bearer'}).expect(409)
+  const id = await publish(await manager())
+  await demo.post('/api/events/' + id + '/book').auth(body.token, {type:'bearer'}).send({tickets:1}).expect(201)
 })
 test('verification links rotate on resend and work only once', async () => {
   const api = request(site.app)

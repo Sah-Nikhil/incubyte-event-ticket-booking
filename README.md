@@ -71,7 +71,7 @@ Vercel's default Bun 1.3.14 could not read the workspace lockfile. Use this inst
 cd ../.. && (test -x node_modules/.bin/eslint || bunx --package bun@1.4.5 bun install --frozen-lockfile)
 ```
 
-Set `WEB_ORIGIN` on the API to the exact HTTPS origin of the web project. Set a fresh `JWT_SECRET`, a Resend API key in `RESEND_API_KEY`, a verified sender in `EMAIL_FROM` and a Supabase transaction pooler URL in `DATABASE_URL`. Keep all four on the server. Run migrations against the same database using a direct or session connection before routing traffic. Use the seed command with private admin credentials for a demo deployment. It also creates example events.
+Set `WEB_ORIGIN` on the API to the exact HTTPS origin of the web project. Set a fresh `JWT_SECRET`, a Resend API key in `RESEND_API_KEY`, a verified sender in `EMAIL_FROM` and a Supabase transaction pooler URL in `DATABASE_URL`. Keep all four on the server. Set `DATABASE_CA` to the PEM contents of the [Supabase root certificate](https://supabase.com/docs/guides/platform/ssl-enforcement) for TLS verification. Run migrations against the same database using a direct or session connection before routing traffic. Use the seed command with private admin credentials for a demo deployment. It also creates example events.
 
 ## My AI Usage
 

@@ -3,8 +3,9 @@ import { database } from './db.ts'
 
 const { JWT_SECRET, WEB_ORIGIN, RESEND_API_KEY, EMAIL_FROM, NODE_ENV, REQUIRE_EMAIL_VERIFICATION } = process.env
 const production = NODE_ENV === 'production'
+const emailDisabled = process.env.TURNSTILE_DEMO === 'true'
 if (!JWT_SECRET || JWT_SECRET.length < 32) throw new Error('JWT_SECRET must be at least 32 characters')
-if (production && (!WEB_ORIGIN?.startsWith('https://') || !RESEND_API_KEY || !EMAIL_FROM)) {
+if (production && (!WEB_ORIGIN?.startsWith('https://') || (!emailDisabled && (!RESEND_API_KEY || !EMAIL_FROM)))) {
   throw new Error('Configure HTTPS WEB_ORIGIN, RESEND_API_KEY and EMAIL_FROM for production')
 }
 
@@ -13,7 +14,8 @@ export default createApp({
   secret: JWT_SECRET,
   origin: new URL(WEB_ORIGIN || 'http://localhost:5173').origin,
   now: () => new Date(),
-  requireVerification: REQUIRE_EMAIL_VERIFICATION === undefined ? production : REQUIRE_EMAIL_VERIFICATION === 'true',
+  emailDisabled,
+  requireVerification: !emailDisabled && (REQUIRE_EMAIL_VERIFICATION === undefined ? production : REQUIRE_EMAIL_VERIFICATION === 'true'),
   async sendVerification(email, link) {
     if (!RESEND_API_KEY || !EMAIL_FROM) {
       console.info('Local email verification link:', link)

@@ -58,6 +58,7 @@ export const userSchema = z.object({
   email,
   role: z.enum(['admin', 'user']),
   emailVerified: z.boolean(),
+  verificationAvailable: z.boolean().optional(),
 })
 export const eventSchema = createEventSchema.required().extend({
   id: z.uuid(),

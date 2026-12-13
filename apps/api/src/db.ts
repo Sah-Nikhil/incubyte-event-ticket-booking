@@ -3,7 +3,19 @@ import { Pool, type PoolClient } from 'pg'
 
 export function database() {
   if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL')
-  return new Pool({ connectionString: process.env.DATABASE_URL, max: 5 })
+  const connection = new URL(process.env.DATABASE_URL)
+  const ca = process.env.DATABASE_CA
+  // pg's URI SSL flags would replace the explicit certificate configuration.
+  if (ca) {
+    for (const option of ['sslmode', 'sslrootcert', 'sslcert', 'sslkey']) {
+      connection.searchParams.delete(option)
+    }
+  }
+  return new Pool({
+    connectionString: connection.toString(),
+    ...(ca ? {ssl: {ca, rejectUnauthorized: true}} : {}),
+    max: 5,
+  })
 }
 
 export async function transaction<T>(db: Pool, run: (client: PoolClient) => Promise<T>) {

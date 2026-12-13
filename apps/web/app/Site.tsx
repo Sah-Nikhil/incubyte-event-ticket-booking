@@ -46,7 +46,10 @@ export default function Site() {
         <Route path="/register" element={user ? <Navigate to="/events" replace /> : <Auth register />} />
         {user && <Route path="/bookings" element={<Bookings />} />}
         {user?.role === 'admin' && <Route path="/admin" element={<Admin />} />}
-        {user && <Route path="/events" element={<>{!user.emailVerified && <VerificationNotice />}<Events /></>} />}
+        {user && <Route path="/events" element={<>
+          {!user.emailVerified && user.verificationAvailable !== false && <VerificationNotice />}
+          <Events />
+        </>} />}
         <Route path="*" element={<Navigate replace to={user ? '/' : '/login'} />} />
       </Routes>}
     </main>

@@ -10,6 +10,7 @@ export interface Options {
   secret: string
   origin: string
   requireVerification?: boolean
+  emailDisabled?: boolean
   now: () => Date
   sendVerification: (email: string, link: string) => Promise<void>
 }
