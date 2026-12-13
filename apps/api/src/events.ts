@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { randomInt } from 'node:crypto'
 import { z } from 'zod'
 import { categories } from '@turnstile/contracts'
 import { Router } from 'express'
@@ -6,7 +6,15 @@ import { createEventSchema, type Event } from '@turnstile/contracts'
 import type { Options } from './app.ts'
 import { Problem } from './http.ts'
 
-export const eventFields = '*, "basePricePaise" AS "pricePaise"'
+export const eventFields = `id,code,name,venue,category,description,capacity,starts_at AS "startsAt",
+  image_url AS "imageUrl", dynamic_pricing AS "dynamicPricing", seats_available AS "seatsAvailable",
+  base_price_paise AS "basePricePaise", base_price_paise AS "pricePaise"`
+
+function generateCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const segment = () => Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join('')
+  return 'TRN-' + segment() + '-' + segment()
+}
 
 function future(startsAt: string, now: Date) {
   if (new Date(startsAt) <= now) throw new Problem(400, 'PAST_EVENT', 'Choose a future start time.')
@@ -17,13 +25,20 @@ export function events({ db, now }: Options) {
   router.post('/', async (req, res) => {
     const data = createEventSchema.parse(req.body)
     future(data.startsAt, now())
+    for (let attempt = 0; attempt < 5; attempt++) {
     const { rows } = await db.query<Event>(
-      `INSERT INTO events(code,name,venue,category,"startsAt","basePricePaise",capacity,"seatsAvailable",description,"imageUrl","dynamicPricing")
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8,$9,$10) RETURNING ${eventFields}`,
-      [data.code ?? randomBytes(6).toString('hex').toUpperCase(), data.name, data.venue, data.category,
+      `INSERT INTO events(code,name,venue,category,starts_at,base_price_paise,capacity,seats_available,description,image_url,dynamic_pricing)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8,$9,$10) ON CONFLICT (code) DO NOTHING RETURNING ${eventFields}`,
+      [data.code ?? generateCode(), data.name, data.venue, data.category,
         data.startsAt, data.pricePaise, data.capacity, data.description ?? '', data.imageUrl ?? '', data.dynamicPricing ?? false],
     )
-    res.status(201).json(rows[0])
+    if (rows[0]) {
+      res.status(201).json(rows[0])
+      return
+    }
+    if (data.code) break
+    }
+    throw new Problem(409, 'DUPLICATE_CODE', 'This event code is already in use.')
   })
   const price = z.string().regex(/^\d+$/).transform(Number).pipe(z.int().nonnegative()).optional()
   const search = z.strictObject({
@@ -37,7 +52,7 @@ export function events({ db, now }: Options) {
       throw new Problem(400, 'INVALID_RANGE', 'Check your date and price ranges.')
     }
     const { rows } = await db.query(
-      `SELECT * FROM (SELECT ${eventFields} FROM events WHERE "startsAt" > $1) upcoming
+      `SELECT * FROM (SELECT ${eventFields} FROM events WHERE starts_at > $1) upcoming
        WHERE strpos(lower(name),lower($2)) > 0 AND strpos(lower(venue),lower($3)) > 0
          AND ($4::text IS NULL OR category=$4)
          AND ("startsAt" AT TIME ZONE 'Asia/Kolkata')::date BETWEEN coalesce($5::date,'-infinity') AND coalesce($6::date,'infinity')
