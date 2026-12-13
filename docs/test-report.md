@@ -16,4 +16,6 @@ Two independent database connections competed for the final seat. One booking su
 
 Each browser project exercised three journeys. A user registered, signed out and signed back in. An organizer published an event and a second user booked and cancelled two tickets. A visitor flipped the public pass, registered, opened the catalogue and received a ticket after booking.
 
-Follow the [README](../README.md#run-checks) to repeat the run. Browser screenshots are in [docs/screenshots](screenshots/). This report covers local behavior. Live Resend delivery and the deployed Vercel projects require a separate smoke test.
+Follow the [README](../README.md#run-checks) to repeat the run. Browser screenshots are in [docs/screenshots](screenshots/). [GitHub Actions](https://github.com/Sah-Nikhil/incubyte-event-ticket-booking/actions/runs/49101693778) repeated the checks on a clean Linux runner.
+
+The hosting smoke test applied eight migrations and seeded 20 events in a separate Supabase schema. The local Express API authenticated the organizer and returned all 20 events through the transaction pooler with TLS certificate verification enabled. Live Resend delivery and the deployed Vercel projects require a separate smoke test.
