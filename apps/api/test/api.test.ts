@@ -157,3 +157,10 @@ test('management preserves unique codes and inventory on edits', async () => {
   const result = await edit(token, id, { code: 'change', category: 'Sports', pricePaise: 0 }).expect(200)
   expect(result.body).toMatchObject({ code: 'CHANGE', category: 'Sports', pricePaise: 0, seatsAvailable: 10 })
 })
+test('adding seats raises both counts by the same positive integer', async () => {
+  const token = await manager()
+  const id = await publish(token)
+  for (const count of [0, -1, 0.5]) await add(token, id, count).expect(400)
+  const { body } = await add(token, id, 50).expect(200)
+  expect(body).toMatchObject({ capacity: 60, seatsAvailable: 60 })
+})
