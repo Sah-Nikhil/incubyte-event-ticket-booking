@@ -52,7 +52,7 @@ export function events({ db, now }: Options) {
       throw new Problem(400, 'INVALID_RANGE', 'Check your date and price ranges.')
     }
     const { rows } = await db.query(
-      `SELECT * FROM (SELECT ${eventFields} FROM events WHERE starts_at > $1) upcoming
+      `SELECT * FROM (SELECT ${eventFields} FROM events WHERE deleted_at IS NULL AND starts_at > $1) upcoming
        WHERE strpos(lower(name),lower($2)) > 0 AND strpos(lower(venue),lower($3)) > 0
          AND ($4::text IS NULL OR category=$4)
          AND ("startsAt" AT TIME ZONE 'Asia/Kolkata')::date BETWEEN coalesce($5::date,'-infinity') AND coalesce($6::date,'infinity')
@@ -70,7 +70,7 @@ export function events({ db, now }: Options) {
       `UPDATE events SET code=coalesce($2,code), name=coalesce($3,name), venue=coalesce($4,venue),
        category=coalesce($5,category), starts_at=coalesce($6,starts_at), base_price_paise=coalesce($7,base_price_paise),
        description=coalesce($8,description), image_url=coalesce($9,image_url), dynamic_pricing=coalesce($10,dynamic_pricing)
-       WHERE id=$1 RETURNING ${eventFields}`,
+       WHERE id=$1 AND deleted_at IS NULL RETURNING ${eventFields}`,
       [id,data.code,data.name,data.venue,data.category,data.startsAt,data.pricePaise,data.description,data.imageUrl,data.dynamicPricing],
     )
     if (!rows[0]) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
@@ -81,10 +81,16 @@ export function events({ db, now }: Options) {
     const { seats } = addSeatsSchema.parse(req.body)
     const { rows } = await db.query(
       `UPDATE events SET capacity=capacity+$2, seats_available=seats_available+$2
-       WHERE id=$1 RETURNING ${eventFields}`, [id, seats],
+       WHERE id=$1 AND deleted_at IS NULL RETURNING ${eventFields}`, [id, seats],
     )
     if (!rows[0]) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
     res.json(rows[0])
+  })
+  router.delete('/:id', async (req, res) => {
+    const id = z.uuid().parse(req.params.id)
+    const result = await db.query('UPDATE events SET deleted_at=$2 WHERE id=$1 AND deleted_at IS NULL', [id, now()])
+    if (!result.rowCount) throw new Problem(404, 'EVENT_NOT_FOUND', 'Event not found.')
+    res.sendStatus(204)
   })
   return router
 }
